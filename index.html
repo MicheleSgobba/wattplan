@@ -403,13 +403,22 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 .news li small{color:var(--muted);font-weight:600}
 .news li span{display:block;margin-top:3px;font-size:14px}
 @media print{.newsbtn{display:none}}
+.climbwrap{margin-top:10px}
+.climbsvg{width:100%;height:auto;display:block;margin:6px 0}
+.climbs{margin:4px 0 0;padding-left:22px;font-size:13.5px}
+.climbs li{margin:3px 0}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b7280;margin-right:6px;vertical-align:middle}
+.cdot.ok{background:#16a34a}.cdot.sopra{background:#f97316}.cdot.sotto{background:#3b82f6}
+.coach{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--panel);border-left:4px solid var(--accent)}
+.coach p{margin:4px 0;font-size:14.5px;line-height:1.45}
+.donebox .coach b,.day .coach b{display:inline!important;text-transform:none!important;letter-spacing:0!important;font-size:inherit!important;color:var(--text)}
 </style>
 </head>
 <body>
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità</button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.47 · 29/11/2026)</p>
+<p class="ver" id="ver">(versione 1.48 · 30/11/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -728,7 +737,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.47 · 29/11/2026';
+const APP_VER = '1.48 · 30/11/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -1346,6 +1355,7 @@ function fitSummary(f) {
   const out = {};
   const t0 = S2[2] || (R[0] && R[0][253]); if (t0) out.start = new Date((t0 + 631065600) * 1000);
   out.sport = S2[5]; out.sub = S2[6];
+  const trk = {d: [], a: [], p: [], c: [], h: [], t: []};
   let mov = 0, asc = 0, dsc = 0, lastAlt = null, wsum = 0, wt = 0, psum = 0, pn = 0, hs = 0, hn = 0, hmax = 0, cs = 0, cn = 0; const pw1 = [];
   for (let k = 0; k < R.length; k++) {
     const r = R[k], dt = k ? Math.min(5, r[253] - R[k - 1][253]) : 1; const spd = r[73] !== undefined ? r[73] / 1000 : (r[6] !== undefined ? r[6] / 1000 : null);
@@ -1353,6 +1363,7 @@ function fitSummary(f) {
     const alt = r[78] !== undefined ? r[78] / 5 - 500 : (r[2] !== undefined ? r[2] / 5 - 500 : null);
     if (alt !== null) { if (lastAlt === null) lastAlt = alt; else if (Math.abs(alt - lastAlt) >= 2) { if (alt > lastAlt) asc += alt - lastAlt; else dsc += lastAlt - alt; lastAlt = alt; } }
     if (r[7] !== undefined) { psum += r[7]; pn++; wsum += r[7] * dt; wt += dt; for (let q = 0; q < Math.max(1, dt); q++) pw1.push(r[7]); }
+    if (r[5] !== undefined && alt !== null) { trk.d.push(r[5] / 100); trk.a.push(alt); trk.p.push(r[7] !== undefined ? r[7] : null); trk.c.push(r[4] || null); trk.h.push(r[3] || null); trk.t.push(r[253]); }
     if (r[3]) { hs += r[3]; hn++; if (r[3] > hmax) hmax = r[3]; }
     if (r[4] && r[4] > 0) { cs += r[4]; cn++; }
   }
@@ -1371,10 +1382,56 @@ function fitSummary(f) {
   out.hrm = S2[17] || hmax || null;
   out.kj = S2[48] ? Math.round(S2[48] / 1000) : (wt ? Math.round(wsum / 1000) : null);
   out.tss = S2[35] ? Math.round(S2[35] / 10) : null;
-  out.pw = pw1;
+  out.pw = pw1; out.trk = trk;
   return out;
 }
 
+
+function findClimbs(trk) {
+  const n = trk.d.length; if (n < 60) return [];
+  const STEP = 50, X = [], H0 = []; let k = 0; const Dm = trk.d[n - 1];
+  for (let x = trk.d[0]; x <= Dm; x += STEP) { while (k < n - 1 && trk.d[k] < x) k++; X.push(x); H0.push(trk.a[k]); }
+  const N = X.length; if (N < 10) return [];
+  const H = H0.map((_, i) => { let s2 = 0, c = 0; for (let q = Math.max(0, i - 2); q <= Math.min(N - 1, i + 2); q++) { s2 += H0[q]; c++; } return s2 / c; });
+  const idx = (x) => { let lo = 0, hi = n - 1; while (lo < hi) { const m2 = (lo + hi) >> 1; if (trk.d[m2] < x) lo = m2 + 1; else hi = m2; } return lo; };
+  const out = []; let i = 0;
+  while (i < N - 1) {
+    if (H[i + 1] <= H[i]) { i++; continue; }
+    let j = i, top = i; while (j < N - 1) { j++; if (H[j] > H[top]) top = j; if (H[top] - H[j] >= Math.max(5, Math.min(40, 0.08 * (H[top] - H[i])))) break; }
+    let st = i; while (st < top - 2 && (H[st + 2] - H[st]) / (2 * STEP) < 0.02) st++;
+    let en = top; while (en > st + 2 && (H[en] - H[en - 2]) / (2 * STEP) < 0.02) en--;
+    const gain = H[en] - H[st], len = X[en] - X[st];
+    if (gain >= 20 && len >= 300 && gain / len >= 0.03) {
+      const a = idx(X[st]), b = idx(X[en]); let sec = 0; const mv = []; for (let q = a + 1; q <= b; q++) { const dt = trk.t[q] - trk.t[q - 1]; if (trk.d[q] > trk.d[q - 1] + 0.3 && dt > 0) { sec += Math.min(5, dt); mv.push(q); } }
+      if (sec >= 60) { const avg = (arr) => { let s2 = 0, c = 0; mv.forEach((q) => { if (arr[q] !== null && arr[q] !== undefined) { s2 += arr[q]; c++; } }); return c ? Math.round(s2 / c) : null; };
+        out.push({i0: a, i1: b, km0: X[st] / 1000, km: Math.round(len / 100) / 10, gain: Math.round(gain), grade: Math.round(gain / len * 1000) / 10, sec, w: avg(trk.p), cad: avg(trk.c), hr: avg(trk.h)}); }
+    }
+    i = Math.max(top, i + 1);
+  }
+  return out;
+}
+function climbProfile(trk, climbs) {
+  const n = trk.d.length; if (n < 2) return null; const P = 600, D = trk.d[n - 1]; const pts = [];
+  let k = 0; for (let j = 0; j <= P; j++) { const x = D * j / P; while (k < n - 1 && trk.d[k] < x) k++; pts.push([Math.round(trk.d[k] / 10) / 100, Math.round(trk.a[k])]); }
+  return {pts, cl: climbs.map((c) => [Math.round(c.km0 * 100) / 100, Math.round((c.km0 + c.km) * 100) / 100])};
+}
+function climbSvg(prof, climbs) {
+  const W = 360, H = 150, pad = 14; const xs = prof.pts.map((p) => p[0]), ys = prof.pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || 1, y0 = Math.min(...ys), y1 = Math.max(...ys); const yr = Math.max(30, y1 - y0);
+  const X = (x) => pad + (x - x0) / (x1 - x0 || 1) * (W - 2 * pad), Y = (y) => H - 22 - (y - y0) / yr * (H - 46);
+  const col = {ok: '#16a34a', sopra: '#f97316', sotto: '#3b82f6'};
+  let svg = `<svg class="climbsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Altimetria con le salite">`;
+  const line = prof.pts.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+  svg += `<polygon points="${X(x0)},${H - 22} ${line} ${X(x1)},${H - 22}" fill="color-mix(in srgb,var(--accent) 14%,transparent)" stroke="none"/>`;
+  svg += `<polyline points="${line}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
+  (prof.cl || []).forEach((c, i) => { const seg = prof.pts.filter((p) => p[0] >= c[0] - 0.15 && p[0] <= c[1] + 0.15); if (seg.length < 2) return; const st = climbs[i] && climbs[i].st; const cc = col[st] || '#6b7280';
+    const l2 = seg.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+    svg += `<polygon points="${X(seg[0][0])},${H - 22} ${l2} ${X(seg[seg.length - 1][0])},${H - 22}" fill="${cc}" fill-opacity=".28"/><polyline points="${l2}" fill="none" stroke="${cc}" stroke-width="3"/>`;
+    const top = seg.reduce((m, p) => p[1] > m[1] ? p : m, seg[0]); svg += `<circle cx="${X(top[0])}" cy="${Y(top[1]) - 11}" r="9" fill="${cc}"/><text x="${X(top[0])}" y="${Y(top[1]) - 7}" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">${i + 1}</text>`; });
+  svg += `<text x="${pad}" y="${H - 6}" font-size="11" fill="var(--muted)">0 km</text><text x="${W - pad}" y="${H - 6}" font-size="11" fill="var(--muted)" text-anchor="end">${num(x1, 1)} km</text>`;
+  svg += `<text x="${W - pad}" y="12" font-size="11" fill="var(--muted)" text-anchor="end">${Math.round(y0)}–${Math.round(y1)} m</text></svg>`;
+  return svg;
+}
 function planOf(d) {
   const z = FIT[d]; if (!z) return null; const flat = [];
   z.steps.forEach((st) => { if (st.rep) for (let k = 0; k < st.rep; k++) st.items.forEach((x) => flat.push(x)); else flat.push(st); });
@@ -1382,17 +1439,22 @@ function planOf(d) {
   const mid = (x) => (x.r[0] + x.r[1]) / 2; const ifp = Math.pow(flat.reduce((t, x) => t + x.d * Math.pow(mid(x), 4), 0) / T, 0.25);
   const bands = {}; flat.filter((x) => x.i === 'active').forEach((x) => { const lo = Math.min(x.r[0], x.r[1]), hi = Math.max(x.r[0], x.r[1]); const tol = mid(x) < 0.76 ? 0.05 : 0.03; const k = lo.toFixed(2) + '-' + hi.toFixed(2); bands[k] = bands[k] || {lo: lo - tol, hi: hi + tol, sec: 0, work: mid(x) >= 0.76}; bands[k].sec += x.d; });
   const bl = Object.values(bands); const workSec = bl.filter((b) => b.work).reduce((t, b) => t + b.sec, 0); const work = workSec >= 0.15 * T ? bl.filter((b) => b.work) : []; 
-  return {min: Math.round(T / 60), ifp: Math.round(ifp * 100) / 100, tss: Math.round(T / 3600 * ifp * ifp * 100), ftp: z.ftp, bands: work.length ? work : bl, work: !!work.length};
+  let climb = null; z.steps.forEach((st) => { if (st.rep && st.items[0] && /alita/.test(st.items[0].name)) climb = {n: st.rep, sec: st.items[0].d, lo: Math.min(...st.items[0].r), hi: Math.max(...st.items[0].r), name: st.items[0].name}; });
+  return {min: Math.round(T / 60), ifp: Math.round(ifp * 100) / 100, tss: Math.round(T / 3600 * ifp * ifp * 100), ftp: z.ftp, bands: work.length ? work : bl, work: !!work.length, climb, outdoor: /lungo/.test(z.name)};
 }
 const fmtMin = (m) => m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m}'`;
-function scoreDone(pl, sp, pw) {
+function scoreDone(pl, sp, pw, climbs) {
   const parts = []; const clamp = (x) => Math.max(0, Math.min(1, x));
   if (sp.min) parts.push({k: 'dur', w: 0.25, v: clamp(1 - Math.abs(1 - sp.min / pl.min) / 0.5), txt: `Durata ${fmtMin(sp.min)} (prevista ${fmtMin(pl.min)})`});
   const w = sp.np || sp.wavg; const ifa = w ? w / pl.ftp : null;
   if (ifa) parts.push({k: 'if', w: 0.25, v: clamp(1 - Math.abs(ifa - pl.ifp) / 0.15), txt: `Intensità IF ${num(ifa, 2)} (prevista ${num(pl.ifp, 2)})`});
   const tss = sp.tss || (ifa && sp.min ? Math.round(sp.min / 60 * ifa * ifa * 100) : null);
   if (tss) parts.push({k: 'tss', w: 0.2, v: clamp(1 - Math.abs(1 - tss / pl.tss) / 0.5), txt: `TSS ${tss}${sp.tss ? '' : ' stimato'} (previsto ${pl.tss})`});
-  if (pw && pw.length > 120 && pl.bands.length) {
+  let climbDone = false;
+  if (pl.climb && climbs) { const c = pl.climb; const lo = c.lo * pl.ftp, hi = c.hi * pl.ftp; const cand = climbs.filter((x) => x.sec >= 0.4 * c.sec && x.w).sort((a, b) => b.sec - a.sec).slice(0, c.n);
+    const vals = cand.map((x) => x.w >= lo && x.w <= hi ? 1 : Math.max(0, 1 - (x.w < lo ? (lo - x.w) : (x.w - hi)) / pl.ftp / 0.10)); while (vals.length < c.n) vals.push(0);
+    const okN = cand.filter((x) => x.w >= lo && x.w <= hi).length; parts.push({k: 'salite', w: 0.3, v: vals.reduce((t, x) => t + x, 0) / c.n, txt: `Salite: ${cand.length} di ${c.n} previste, ${okN} nei watt giusti (${Math.round(lo)}–${Math.round(hi)} W)`}); climbDone = true; }
+  if (!climbDone && pw && pw.length > 120 && pl.bands.length) {
     const win = pl.work ? 30 : 60; const roll = []; let run = 0; for (let k = 0; k < pw.length; k++) { run += pw[k]; if (k >= win) run -= pw[k - win]; roll.push(run / Math.min(k + 1, win)); }
     let got = 0, need = 0; pl.bands.forEach((b) => { const lo = b.lo * pl.ftp, hi = b.hi * pl.ftp; let c = 0; roll.forEach((x) => { if (x >= lo && x <= hi) c++; }); got += Math.min(c, b.sec); need += b.sec; });
     if (need) parts.push({k: 'zona', w: 0.3, v: clamp(got / need), txt: `${pl.work ? 'Tempo nei watt dei lavori' : 'Tempo nella zona prevista'}: ${Math.round(Math.min(1, got / need) * 100)}%`});
@@ -1402,12 +1464,44 @@ function scoreDone(pl, sp, pw) {
   return {sc: Math.max(1, Math.min(10, Math.round(1 + 9 * v))), parts: parts.map((x) => ({txt: x.txt, pc: Math.round(x.v * 100)})), partial: !ifa};
 }
 const scLbl = (n) => n >= 9 ? 'come da piano' : n >= 7 ? 'buona' : n >= 5 ? 'in parte' : 'lontana dal piano';
+
+function coachNote(dn, r, d) {
+  const sp = dn.sp || {}, pl = dn.pl || {}; const out = [];
+  const ftp = pl.ftp || +(memory.imp || {}).ftp_out || 250; const w = sp.np || sp.wavg; const ifa = w ? w / ftp : null;
+  const tss = sp.tss || (ifa && sp.min ? Math.round(sp.min / 60 * ifa * ifa * 100) : null);
+  const tR = tss && pl.tss ? tss / pl.tss : null, dR = sp.min && pl.min ? sp.min / pl.min : null;
+  let head = '', body = '';
+  if (tR !== null && tR >= 1.5) { head = 'Molto più carico del previsto.'; body = `TSS ${tss} contro ${pl.tss}${dR ? `, ${fmtMin(sp.min)} contro ${fmtMin(pl.min)}` : ''}: hai fatto ${tR >= 2 ? 'più del doppio' : 'molto di più'} del lavoro chiesto.`; }
+  else if (tR !== null && tR >= 1.2) { head = 'Un po’ più carico del previsto.'; body = `TSS ${tss} contro ${pl.tss}.`; }
+  else if (tR !== null && tR <= 0.6) { head = 'Seduta più corta o più leggera del previsto.'; body = `TSS ${tss} contro ${pl.tss}. Non recuperare il lavoro mancante ammassandolo nei prossimi giorni.`; }
+  else if (dR !== null && dR <= 0.7) { head = 'Seduta accorciata.'; body = `${fmtMin(sp.min)} contro ${fmtMin(pl.min)}: va bene così, prosegui con il piano.`; }
+  else if (tR !== null) { head = 'Carico in linea con il piano.'; body = `TSS ${tss} contro ${pl.tss} previsti.`; }
+  else { head = 'Seduta registrata.'; body = 'Senza watt posso valutare solo la durata.'; }
+  if (ifa && pl.ifp) { const dI = ifa - pl.ifp; if (dI >= 0.05) body += ` Intensità sopra il previsto (IF ${num(ifa, 2)} contro ${num(pl.ifp, 2)}).`; else if (dI <= -0.06) body += ` Più facile del previsto (IF ${num(ifa, 2)} contro ${num(pl.ifp, 2)}).`; }
+  out.push([head, body]);
+  if (dn.climbs && pl.cl) { const c = dn.climbs.filter((x) => x.st); const ok = c.filter((x) => x.st === 'ok').length, hi = c.filter((x) => x.st === 'sopra').length, lo = c.filter((x) => x.st === 'sotto').length;
+    if (!c.length) out.push(['Le salite:', `nessuna salita abbastanza lunga per i blocchi previsti. Per questo lavoro scegli un giro con salite da 8–10 minuti.`]);
+    else { let t = `${ok ? ok + ' nei watt' : ''}${hi ? (ok ? ', ' : '') + hi + ' sopra' : ''}${lo ? (ok || hi ? ', ' : '') + lo + ' sotto' : ''} (target ${pl.cl[0]}–${pl.cl[1]} W).`;
+      const long = c.find((x) => x.sec >= 1800 && x.st === 'sotto'); if (long) t += ` Sulla salita da ${fmtMin(Math.round(long.sec / 60))} tenere ${long.w} W è sensato: il target vale per blocchi da 10'.`;
+      else if (hi > ok + lo) t += ' Sei partito troppo forte sulle salite: la prossima volta tieni il limite alto della zona.';
+      else if (lo > ok + hi) t += ' Spingi di più sulle salite: il lavoro in Z3 serve a quello.';
+      out.push(['Le salite:', t]); } }
+  else { const z = (dn.parts || []).find((x) => /Tempo nei watt dei lavori/.test(x.txt)); if (z) out.push(['I lavori:', z.pc >= 80 ? 'fatti nei watt giusti.' : z.pc >= 50 ? 'fatti in parte nei watt previsti: cura di più la costanza nelle ripetute.' : 'non fatti ai watt previsti: controlla l’FTP o scegli la versione ridotta.']); }
+  const i = DOW.indexOf(d); const nx = i < 6 ? DOW[i + 1] : null; const nt = nx ? r.days[nx] : ''; const hard = /×|TEST|soglia|VO2|sweet/.test(nt || '');
+  let next = '';
+  if (tR !== null && tR >= 1.3) next = nx ? (hard ? `domani c’è una seduta dura: se le gambe sono pesanti, usa «Cambia la seduta › Alternativa». ` : 'domani recupero vero, Z1 o riposo. ') : 'nei prossimi giorni tieni facile la prima seduta. ';
+  else if (dn.sc && dn.sc >= 8) next = 'ottimo lavoro, prosegui con il piano. ';
+  else if (nx && hard && ifa && pl.ifp && ifa - pl.ifp >= 0.05) next = `domani c’è una seduta dura: valuta la versione ridotta. `;
+  else next = 'prosegui con il piano. ';
+  out.push(['Cosa fare ora:', next.trim()]);
+  return out;
+}
 function doneForm(d, r) {
   const pl = planOf(d); if (!pl) return;
   let ov = $('man-ov'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'man-ov'; ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   const card = document.createElement('div'); card.className = 'modal'; ov.appendChild(card);
-  const old = (r.done && r.done[d]) || {}; const sp0 = old.sp || {}; let pw = null;
+  const old = (r.done && r.done[d]) || {}; const sp0 = old.sp || {}; let pw = null, trkC = null, trkP = null;
   const dDay = iso(Date.parse(r.inizio) + DOW.indexOf(d) * DAY);
   card.innerHTML = `<div class="modal-h"><b>Seduta fatta · ${GIORNI[d]} ${it(dDay).slice(0, 5)}</b><button type="button" class="modal-x" aria-label="Chiudi">×</button></div><div class="modal-b"></div><div class="modal-f"><p class="bad" id="man-err" hidden></p><div class="form"><button type="button" class="btn" id="man-save">Salva e valuta</button><button type="button" class="btn ghost" id="man-cancel">Annulla</button></div></div>`;
   const body = card.querySelector('.modal-b');
@@ -1426,7 +1520,7 @@ function doneForm(d, r) {
   fin.addEventListener('change', async () => {
     const file = fin.files && fin.files[0]; if (!file) return; fmsg.className = 'muted'; fmsg.textContent = 'Leggo il file…';
     try { let buf = await file.arrayBuffer(); const u = new Uint8Array(buf); if (u[0] === 0x50 && u[1] === 0x4B) buf = await unzipFit(buf);
-      const x = fitSummary(parseFit(buf)); if (!x.min) throw new Error('vuoto'); pw = x.pw && x.pw.length ? x.pw : null;
+      const x = fitSummary(parseFit(buf)); if (!x.min) throw new Error('vuoto'); pw = x.pw && x.pw.length ? x.pw : null; trkC = x.trk && x.trk.d.length > 60 ? findClimbs(x.trk) : null; trkP = trkC ? climbProfile(x.trk, trkC) : null;
       ih.value = Math.floor(x.min / 60); im.value = x.min % 60; MAN_F.forEach(([k]) => { NUM[k].value = x[k] !== null && x[k] !== undefined ? String(x[k]) : ''; });
       const dd = x.start ? iso(Date.UTC(x.start.getFullYear(), x.start.getMonth(), x.start.getDate())) : null;
       fmsg.className = 'ok'; fmsg.textContent = 'Importato' + (x.start ? `: uscita del ${it(dd)}` : '') + '. Controlla e premi «Salva e valuta».' + (dd && dd !== dDay ? ` Attenzione: il file non è del ${it(dDay)}.` : '') + (pw ? '' : ' Il file non ha i watt secondo per secondo.');
@@ -1441,9 +1535,10 @@ function doneForm(d, r) {
     const hh = +ih.value || 0, mm = +im.value || 0; const bad = []; if (!(hh * 60 + mm > 0) || hh > 12 || mm > 59) { bad.push('tempo in movimento'); ih.classList.add('err'); im.classList.add('err'); }
     const sp = {min: hh * 60 + mm}; MAN_F.forEach(([k, lab, u, mn, mx]) => { const v = NUM[k].value.trim(); if (v === '') return; const x = +v.replace(',', '.'); if (isNaN(x) || x < mn || x > mx) { bad.push(lab); NUM[k].classList.add('err'); } else sp[k] = x; });
     if (bad.length) { err.textContent = 'Controlla: ' + bad.join(', ') + '.'; err.hidden = false; return; }
-    const res = scoreDone(pl, sp, pw) || {sc: null, parts: []};
+    const res = scoreDone(pl, sp, pw, trkC) || {sc: null, parts: []};
+    let climbsOut = null; if (trkC) { const c = pl.climb; climbsOut = trkC.slice(0, 15).map((x) => { const o = {km: x.km, gain: x.gain, grade: x.grade, sec: x.sec, w: x.w, cad: x.cad, hr: x.hr}; if (c && x.w && x.sec >= 0.4 * c.sec) o.st = x.w < c.lo * pl.ftp ? 'sotto' : x.w > c.hi * pl.ftp ? 'sopra' : 'ok'; return o; }); }
     if (!pw && old.zona && old.sp && old.sp.min === sp.min) { const z = old.parts && old.parts.find((x) => /Tempo nei|Tempo nella/.test(x.txt)); if (z) res.parts.push(z); }
-    const md = getMod(r); md.done = md.done || {}; md.done[d] = {sp, sc: res.sc, parts: res.parts, partial: !!res.partial, zona: !!pw || !!old.zona, pl: {min: pl.min, ifp: pl.ifp, tss: pl.tss}};
+    const md = getMod(r); md.done = md.done || {}; md.done[d] = {sp, sc: res.sc, parts: res.parts, partial: !!res.partial, zona: !!pw || !!old.zona, pl: {min: pl.min, ifp: pl.ifp, tss: pl.tss, ftp: pl.ftp, cl: pl.climb ? [Math.round(pl.climb.lo * pl.ftp), Math.round(pl.climb.hi * pl.ftp)] : null}, climbs: climbsOut || old.climbs || null, prof: trkP || old.prof || null};
     close(); saveMod();
   });
   document.body.appendChild(ov); document.body.classList.add('modal-open');
@@ -1902,9 +1997,16 @@ function noteFor(d, raw) {
 function fillDetails(d, raw, steps, r, f, target) {
   const box = target || $('x-' + d); box.replaceChildren();
   const dn = r.done && r.done[d]; if (dn && !(r.man && r.man[d])) { const bx = document.createElement('div'); bx.className = 'donebox'; const t = document.createElement('b'); t.textContent = dn.sc ? `Com’è andata: ${dn.sc}/10, ${scLbl(dn.sc)}` : 'Seduta fatta'; bx.appendChild(t);
+    const cn = document.createElement('div'); cn.className = 'coach'; coachNote(dn, r, d).forEach(([h, t]) => { const p2 = document.createElement('p'); const bb = document.createElement('b'); bb.textContent = h + ' '; p2.append(bb, document.createTextNode(t)); cn.appendChild(p2); }); bx.appendChild(cn);
     const ul = document.createElement('ul'); (dn.parts || []).forEach((x) => { const li = document.createElement('li'); li.textContent = `${x.pc >= 80 ? '✓' : x.pc >= 50 ? '≈' : '✗'} ${x.txt}`; ul.appendChild(li); }); bx.appendChild(ul);
     if (dn.partial) { const pp = document.createElement('p'); pp.className = 'muted'; pp.textContent = 'Voto parziale: senza watt valuto solo la durata.'; bx.appendChild(pp); }
     else if (!dn.zona) { const pp = document.createElement('p'); pp.className = 'muted'; pp.textContent = 'Con il file .fit valuto anche il tempo passato nei watt dei lavori.'; bx.appendChild(pp); }
+    if (dn.prof && dn.climbs) { const pv = document.createElement('div'); pv.className = 'climbwrap'; const t2 = document.createElement('b'); t2.textContent = dn.climbs.length ? `Salite riconosciute: ${dn.climbs.length}` : 'Nessuna salita riconosciuta (servono almeno 20 m di dislivello al 3%)'; pv.appendChild(t2);
+      pv.insertAdjacentHTML('beforeend', climbSvg(dn.prof, dn.climbs));
+      if (dn.climbs.length) { const ul2 = document.createElement('ol'); ul2.className = 'climbs'; dn.climbs.forEach((c) => { const li = document.createElement('li'); const hh = Math.floor(c.sec / 3600), m = Math.floor(c.sec % 3600 / 60), s2 = c.sec % 60;
+        li.innerHTML = `<span class="cdot ${c.st || ''}"></span><span></span>`; li.lastChild.textContent = `${num(c.km, 1)} km al ${num(c.grade, 1)}% · +${c.gain} m · ${hh ? hh + 'h' + String(m).padStart(2, '0') + "'" : m + "'"}${String(s2).padStart(2, '0')}″` + (c.w ? ` · ${c.w} W` : '') + (c.cad ? ` · ${c.cad} rpm` : '') + (c.hr ? ` · ${c.hr} bpm` : '') + (c.st ? (c.st === 'ok' ? ' · nei watt' : c.st === 'sopra' ? ' · sopra i watt' : ' · sotto i watt') : ''); ul2.appendChild(li); }); pv.appendChild(ul2);
+        if (dn.pl && dn.pl.cl) { const lg = document.createElement('p'); lg.className = 'muted'; lg.textContent = `Target salite: ${dn.pl.cl[0]}–${dn.pl.cl[1]} W. Verde nei watt, arancio sopra, blu sotto, grigio salite brevi non confrontate.`; pv.appendChild(lg); } }
+      bx.appendChild(pv); }
     box.appendChild(bx); }
   const pn = noteFor(d, raw); if (pn.length) { const bx = document.createElement('div'); bx.className = 'pers'; const l = document.createElement('div'); l.className = 'lbl'; l.textContent = 'Nota personalizzata'; bx.appendChild(l); pn.forEach((t) => { const pp = document.createElement('p'); pp.textContent = t; bx.appendChild(pp); }); box.appendChild(bx); }
   const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; (parent || box).appendChild(e); return e; };
@@ -2298,7 +2400,7 @@ function dlAll() {
   document.body.appendChild(ov); document.body.classList.add('modal-open');
 }
 $('dl-all').addEventListener('click', dlAll);
-const NEWS = [["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
+const NEWS = [["1.48", "30/11", "Con il file .fit riconosco le salite vere dell’uscita e le confronto con i watt previsti; altimetria con le salite colorate e commento del preparatore con cosa fare il giorno dopo."], ["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
 $('news-btn').addEventListener('click', () => {
   let ov = $('man-ov'); if (ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'man-ov'; ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
