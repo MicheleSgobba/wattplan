@@ -416,6 +416,8 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 .newsled{width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 8px 2px rgba(255,59,48,.8)}
 .newsled[hidden]{display:none}
 @media (prefers-reduced-motion: no-preference){.newsled{animation:wpLed 1.6s ease-in-out infinite}@keyframes wpLed{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}}
+.prog h2{margin-bottom:6px}.pb{margin-top:12px}.pb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.pb-h b{font-size:20px;font-variant-numeric:tabular-nums}.pb-t{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:6px 0 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}.pb-t i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2))}.pb-t.lo i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.pb-t.vlo i{background:linear-gradient(90deg,#dc2626,#f87171)}.pb .muted{font-size:13px;margin:0}
+@media (prefers-reduced-motion:no-preference){.pb-t i{transition:width .7s cubic-bezier(.2,.8,.2,1)}}
 .setupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.setupbar .sb-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.setupbar .sb-t .muted{font-size:13px}.setupbar .btn{flex:0 0 auto}
 @media (prefers-reduced-motion:no-preference){#setup.opening{animation:wpSetup .28s ease-out}@keyframes wpSetup{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
 .news li.isnew{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
@@ -426,7 +428,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.51 · 30/11/2026)</p>
+<p class="ver" id="ver">(versione 1.52 · 01/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -537,6 +539,11 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div id="savebar" hidden><span>Dati modificati</span><button type="button" class="btn" id="save-bar">Aggiorna il piano</button></div>
 
 
+<section class="card plan prog" id="avanz">
+<h2>Avanzamento</h2>
+<div class="pb"><div class="pb-h"><span>Completamento del piano</span><b id="pb1-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Completamento del piano" aria-valuemin="0" aria-valuemax="100" id="pb1"><i id="pb1-f"></i></div><p class="muted" id="pb1-s"></p></div>
+<div class="pb"><div class="pb-h"><span>Adesione al piano</span><b id="pb2-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Adesione al piano" aria-valuemin="0" aria-valuemax="100" id="pb2"><i id="pb2-f"></i></div><p class="muted" id="pb2-s"></p></div>
+</section>
 <section class="kpi plan">
 <div class="card"><div class="muted">Ore totali di piano</div><div class="big" id="k-ore">—</div><div class="muted">bici + forza, tutto il piano</div></div>
 <div class="card"><div class="muted">Settimana più carica</div><div class="big" id="k-picco">—</div><div class="muted">TSS in una settimana</div></div>
@@ -748,7 +755,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.51 · 30/11/2026';
+const APP_VER = '1.52 · 01/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -1265,6 +1272,13 @@ function renderHeader() {
   txt('k-picco', num(Math.max(...a.map((w) => w.tss_piano))));
   txt('k-lungo', num(Math.max(...a.map((w) => w.lungo_h)), 2));
   const reg = a.filter((w) => w.aderenza !== null);
+  { const o = oggiMs(), t0 = Date.parse(a[0].inizio), tot = a.length * 7, gg = Math.max(0, Math.min(tot, Math.floor((o - t0) / DAY) + 1)), pc = Math.round(gg / tot * 100);
+    const set = (k, v, txtV, sub) => { const f = $('pb' + k + '-f'), t = $('pb' + k); requestAnimationFrame(() => { f.style.width = Math.max(0, Math.min(100, v)) + '%'; }); t.setAttribute('aria-valuenow', String(Math.round(v))); txt('pb' + k + '-v', txtV); txt('pb' + k + '-s', sub); };
+    set(1, pc, pc + '%', o < t0 ? `Il piano parte il ${ddmm(a[0].inizio)}.` : `Giorno ${gg} di ${tot} · settimana ${S.cur.n} di ${a.length}`);
+    const fin = a.filter((w) => Date.parse(w.inizio) + 7 * DAY <= o), nreg = fin.filter((w) => w.aderenza === null).length;
+    const nrW = fin.filter((w) => w.aderenza === null), sr = d3sum(reg, (w) => w.tss_reale), stg = d3sum(reg, (w) => w.tss_target) + d3sum(nrW, (w) => w.tss_target), ad = stg ? Math.round(sr / stg * 100) : null;
+    const t2 = $('pb2'); t2.classList.toggle('lo', ad !== null && ad < 80 && ad >= 60); t2.classList.toggle('vlo', ad !== null && ad < 60);
+    set(2, ad || 0, ad === null ? '—' : ad + '%', ad === null ? 'Registra la prima settimana per vederla.' : `TSS fatto ${num(sr)} su ${num(stg)} previsti` + (nreg ? ` · ${nreg} ${nreg === 1 ? 'settimana finita non registrata, contata' : 'settimane finite non registrate, contate'} come 0` : '')); }
   txt('k-reg', reg.length); txt('k-ader', reg.length ? Math.round(d3sum(reg, (w) => w.aderenza) / reg.length) : '—');
 }
 const d3sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
@@ -2414,7 +2428,8 @@ function dlAll() {
   document.body.appendChild(ov); document.body.classList.add('modal-open');
 }
 $('dl-all').addEventListener('click', dlAll);
-const NEWS = [["1.48", "30/11", "Con il file .fit riconosco le salite vere dell’uscita e le confronto con i watt previsti; altimetria con le salite colorate e commento del preparatore con cosa fare il giorno dopo."], ["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
+const NEWS = [
+  ["1.52", "01/12", "Avanzamento: due barre con la percentuale di piano completata e l’adesione al piano (TSS fatto su TSS previsto; le settimane finite e non registrate contano come 0)."],["1.48", "30/11", "Con il file .fit riconosco le salite vere dell’uscita e le confronto con i watt previsti; altimetria con le salite colorate e commento del preparatore con cosa fare il giorno dopo."], ["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
 const NEWS_KEY = 'wattplan-novita-viste';
 function newsSeen() { try { return localStorage.getItem(NEWS_KEY); } catch (e) { return null; } }
 function newsLed() { const led = $('news-led'); if (led) led.hidden = newsSeen() === NEWS[0][0]; }
