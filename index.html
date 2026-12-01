@@ -428,7 +428,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.53 · 01/12/2026)</p>
+<p class="ver" id="ver">(versione 1.54 · 01/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -761,7 +761,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.53 · 01/12/2026';
+const APP_VER = '1.54 · 01/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -887,7 +887,8 @@ function profilo(r) {
   if (assigned.includes('rec')) e.push('Giorni in più: 45 minuti di recupero attivo, facoltativi.');
   if (avail.some((d) => (slotOf[d] === 'mar' || slotOf[d] === 'gio') && og[d] < 0.9)) e.push('Le sedute di qualità chiedono circa 1 ora: nei giorni con meno tempo si accorciano.');
   if (modalita === 'evento' && durata_h > lungo_cap) e.push(`Il giorno con più tempo ha ${fmtH(lungo_cap)}: per ${km} km l’uscita lunga ne richiederebbe di più.`);
-  return {modalita, nome_evento, data_evento, data_evento_txt: it(data_evento), obiettivo_gen, obiettivo_txt, inizio_piano, inizio_txt: it(inizio_piano), n_piano, durata_sett: durata_gen, fine_txt, giorni, km, dplus, ore_sett: ore, m_per_km: Math.round(mpk), tipo, terreno, durata, durata_h, lungo_cap, forza, livello, giorni_sett, og, slotOf, lungoDay, disciplina, ftp_recente: r.ftp_recente === true && !ftpOld, ftp_data: r.ftp_data || null, ftp_old: ftpOld, eta, peso, altezza, sesso, hrmax, wkg, enfasi: e.join(' ')};
+  const garaKey = modalita === 'evento' && r.gara ? garaKeyOf(r.gara, +r.ftp_out || 260, peso, disciplina) : null;
+  return {garaKey, modalita, nome_evento, data_evento, data_evento_txt: it(data_evento), obiettivo_gen, obiettivo_txt, inizio_piano, inizio_txt: it(inizio_piano), n_piano, durata_sett: durata_gen, fine_txt, giorni, km, dplus, ore_sett: ore, m_per_km: Math.round(mpk), tipo, terreno, durata, durata_h, lungo_cap, forza, livello, giorni_sett, og, slotOf, lungoDay, disciplina, ftp_recente: r.ftp_recente === true && !ftpOld, ftp_data: r.ftp_data || null, ftp_old: ftpOld, eta, peso, altezza, sesso, hrmax, wkg, enfasi: e.join(' ')};
 }
 
 const hOf = (t) => { const m = String(t).match(/^(\d+)h(\d{2})?|^(\d+)['’]/); return m ? (m[3] ? +m[3] / 60 : +m[1] + (m[2] ? +m[2] / 60 : 0)) : 1; };
@@ -924,7 +925,7 @@ function adattato(p, reg) {
     if (!p.forza) { const rep = (s) => { if (!/Forza/.test(s)) return s; if (/leggera|ultima/.test(s)) return '45’ Z1–Z2 [55-65] (al posto della forza)'; return '1h Z2 [60-70] con 5×1’ a 50–60 rpm [85-88] (al posto della forza)'; }; mer = rep(mer); ven = rep(ven); }
     const raw = {mar: w.mar, mer, gio: w.gio, ven, sab: w.sab, dom: w.dom, rec: "45' Z1 [50-60] recupero attivo (facoltativo)"};
     if (p.livello === 'principiante') ['mer', 'ven'].forEach((k) => { raw[k] = String(raw[k]).replace('(forza massima)', '(adattamento)').replace('Forza C (mantenimento + pliometria)', 'Forza C (adattamento, senza salti)'); });
-    const r0 = {n: i + 1, fase: w.fase, lungo_h: lungo, lungo_km, lungo_dplus};
+    const r0 = {n: i + 1, fase: w.fase, tipo: w.tipo, blk: lista.slice(0, i).filter((x) => /Build 2|Specifico/.test(x.fase) && x.tipo === 'Carico').length, lungo_h: lungo, lungo_km, lungo_dplus};
     const days = {}, mins = {}; let bike = 0, fz = 0;
     DOW.forEach((d) => {
       const h = ogW[d]; const k = SL.slotOf[d];
@@ -1025,6 +1026,21 @@ function adattato(p, reg) {
 
 const wIn = (f, a, b) => b ? `${Math.round(f * a / 100)}–${Math.round(f * b / 100)} W` : `${Math.round(f * a / 100)} W`;
 const watts = (t, f) => String(t || '').replace(/\[(\d+)(?:-(\d+))?\]/g, (m, a, b) => wIn(f.ftp_in, a, b)).replace(/\{(\d+)(?:-(\d+))?\}/g, (m, a, b) => wIn(f.ftp_out, a, b));
+let garaCache = {};
+function garaKeyOf(G, ftp, peso, disc) {
+  const ck = [G.km, G.dplus, G.e.length, ftp, peso, disc].join('|'); if (garaCache[ck] !== undefined) return garaCache[ck];
+  let out = null; try { const R = garaPlan(G, ftp, peso, disc); if (R.climbs.length) { let bi = 0; R.cT.forEach((t, i) => { if (t > R.cT[bi]) bi = i; }); const c = R.climbs[bi]; out = {n: bi + 1, min: Math.round(R.cT[bi] / 60), pct: Math.round(R.cW[bi] / ftp * 100), grade: c.grade, km: c.km}; } } catch (e) { out = null; }
+  garaCache = {}; garaCache[ck] = out; return out;
+}
+function garaSeduta(s, gk, j) {
+  let work = 0, m;
+  if ((m = s.match(/^(\d+)×(\d+)['’]/))) work = +m[1] * +m[2]; else if ((m = s.match(/^(\d+)['’] [^×]*continuo/))) work = +m[1]; else return null;
+  if (/VO2|TEST|Over-under|serie|×\(/.test(s)) return null;
+  const L = gk.min, cad = gk.grade >= 6 ? ' a 70–80 rpm' : '';
+  if (L >= 8) { const len = Math.max(8, Math.min(L, 45, j < 2 ? 15 + 5 * j : 20 + 5 * j)), n = len <= 20 ? 2 : 1, rec0 = 5; const lo = Math.min(100, Math.max(85, gk.pct + 5)), rec = len >= 20 ? 6 : len >= 12 ? 5 : 4;
+    return `${n}×${len}' ritmo salita ${gk.n} della gara [${lo}-${Math.min(105, lo + 4)}]${n > 1 ? ` (rec ${rec}')` : ''}${cad}`; }
+  return null;
+}
 function tweak(k, t, w, p) {
   let s = String(t || '');
   const late = /Build|Specifico/.test(w.fase || '');
@@ -1043,6 +1059,10 @@ function tweak(k, t, w, p) {
   if (k === 'mar' && p.tipo === 'Lunga distanza' && /VO2max/.test(s) && w.n % 2 === 1) s = '2×22’ sweet spot [88-92] (rec 4’, resistenza al posto del VO2max)';
   if (k === 'gio' && p.tipo === 'Corta e intensa' && /torque|tempo/.test(s)) s = '5×3’ VO2max [110-115] (gara corta: più intensità)';
   if (k === 'gio' && /\[/.test(s)) { if (p.terreno === 'montagna') s += ' · in salita o a 60–70 rpm'; if (p.terreno === 'pianeggiante') s += ' · posizione bassa, cadenza 90+'; }
+  if (p.garaKey && /Build 2|Specifico/.test(w.fase || '') && w.tipo === 'Carico') {
+    if (k === 'gio') { const g2 = garaSeduta(s, p.garaKey, w.blk || 0); if (g2) s = g2; }
+    if (k === 'sab') s = s.replace(/salite a ritmo gara \{\d+-\d+\}/, `salite a ritmo gara {${Math.max(70, p.garaKey.pct - 3)}-${p.garaKey.pct + 2}}`);
+  }
   return s;
 }
 
@@ -1521,6 +1541,7 @@ function renderGara() {
   html += '</tbody></table></div>';
   const lunghe = R.segs.filter((sg) => sg.tipo === 'salita' && sg.sec >= 900);
   html += `<p class="muted">${R.g} g di carboidrati all’ora, a piccole dosi ogni 20′, dal primo quarto d’ora.${R.g >= 80 ? ' Sopra i 60 g/h vai solo se li hai già provati nei lunghi.' : ''}${lunghe.length ? ' Mangia 5–10′ prima delle salite lunghe: ' + lunghe.map((sg) => `km ${num(Math.max(0, sg.km0 - 2), 0)}`).join(', ') + '.' : ''}</p>`;
+  if (S.p.garaKey) { const gk = S.p.garaKey; const nW = S.rows.filter((w) => Object.values(w.days).some((t) => /ritmo salita \d+ della gara/.test(t))).length; if (!nW && gk.min < 8) html += `<p class="muted"><b>Negli allenamenti:</b> le salite della gara durano pochi minuti, quindi soglia e sweet spot restano quelli del piano: contano di più dei blocchi brevi.</p>`; if (nW) html += `<p class="muted"><b>Negli allenamenti:</b> in ${nW} settimane la seduta di qualità del giovedì è costruita sulla salita ${gk.n} (${num(gk.km, 1)} km al ${num(gk.grade, 1)}%, circa ${gk.min}′ al ${gk.pct}% dell’FTP).</p>`; }
   html += `<p class="muted">Stima con il tuo peso più ${S.p.disciplina === 'strada' ? 'una bici da strada' : S.p.disciplina === 'xc' ? 'una MTB' : 'una gravel'}, senza vento: il tempo reale può scostarsi del 10–15%, di più su sterrato rovinato.</p>`;
   box.innerHTML = html;
 }
@@ -2502,6 +2523,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.54", "01/12", "Con il .gpx della gara, nelle settimane di carico delle fasi Build 2 e Specifico il giovedì diventa un blocco sempre più lungo sulla salita principale, e i lunghi a ritmo gara usano i watt del piano di gara."],
   ["1.53", "01/12", "Piano di gara dal .gpx del percorso: tempo stimato, watt per ogni salita e quando mangiare e bere, ora per ora. Distanza e dislivello si compilano da soli."],
   ["1.52", "01/12", "Avanzamento: due barre con la percentuale di piano completata e l’adesione al piano (TSS fatto su TSS previsto; le settimane finite e non registrate contano come 0)."],["1.48", "30/11", "Con il file .fit riconosco le salite vere dell’uscita e le confronto con i watt previsti; altimetria con le salite colorate e commento del preparatore con cosa fare il giorno dopo."], ["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
 const NEWS_KEY = 'wattplan-novita-viste';
