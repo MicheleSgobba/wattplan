@@ -416,6 +416,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 .newsled{width:9px;height:9px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 8px 2px rgba(255,59,48,.8)}
 .newsled[hidden]{display:none}
 @media (prefers-reduced-motion: no-preference){.newsled{animation:wpLed 1.6s ease-in-out infinite}@keyframes wpLed{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}}
+.evlist{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}.evlist li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:14px;padding:10px 12px}.evlist .evt{flex:0 0 auto;font-weight:800;font-size:13px;border-radius:999px;padding:3px 9px;color:#fff;background:var(--accent)}.evlist .evt.c{background:#64748b}.evlist .evb{flex:1 1 auto;min-width:0;font-size:14px}.evlist .evb b{display:block}.evlist .evw{display:block;color:#c2410c;font-size:12.5px;margin-top:2px}.evlist .evbt{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.evlist .btn{flex:0 0 auto;padding:6px 10px;font-size:13px}#gara-ev h3{margin:16px 0 6px}#gara-ev table td.cl{font-weight:700}#gara-ev table td small{display:block;font-weight:400;font-size:12px;color:var(--muted)}#gara-ev table th,#gara-ev table td{padding-left:8px;padding-right:8px}#gara-ev .muted{font-size:13px}#ev-gpxm.okg{color:var(--accent);font-weight:600}#gara-ev>*{flex-shrink:0}.evtipo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evtipo .dlopt.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .prog h2{margin-bottom:6px}.pb{margin-top:12px}.pb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.pb-h b{font-size:20px;font-variant-numeric:tabular-nums}.pb-t{height:12px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:6px 0 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}.pb-t i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2))}.pb-t.lo i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}.pb-t.vlo i{background:linear-gradient(90deg,#dc2626,#f87171)}.pb .muted{font-size:13px;margin:0}
 @media (prefers-reduced-motion:no-preference){.pb-t i{transition:width .7s cubic-bezier(.2,.8,.2,1)}}
 .setupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.setupbar .sb-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.setupbar .sb-t .muted{font-size:13px}.setupbar .btn{flex:0 0 auto}
@@ -428,7 +429,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.54 · 01/12/2026)</p>
+<p class="ver" id="ver">(versione 1.55 · 01/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -545,6 +546,12 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="pb"><div class="pb-h"><span>Completamento del piano</span><b id="pb1-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Completamento del piano" aria-valuemin="0" aria-valuemax="100" id="pb1"><i id="pb1-f"></i></div><p class="muted" id="pb1-s"></p></div>
 <div class="pb"><div class="pb-h"><span>Adesione al piano</span><b id="pb2-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Adesione al piano" aria-valuemin="0" aria-valuemax="100" id="pb2"><i id="pb2-f"></i></div><p class="muted" id="pb2-s"></p></div>
 </section>
+<section class="card plan" id="eventi">
+<h2>Gare intermedie</h2>
+<p class="muted" id="ev-intro">Gare o granfondo prima del tuo obiettivo. <b>B</b>: conta, scarichi 2–3 giorni prima. <b>C</b>: è un allenamento, prende il posto del lungo.</p>
+<ul class="evlist" id="ev-list"></ul>
+<button type="button" class="btn ghost" id="ev-add">Aggiungi una gara</button>
+</section>
 <section class="kpi plan">
 <div class="card"><div class="muted">Ore totali di piano</div><div class="big" id="k-ore">—</div><div class="muted">bici + forza, tutto il piano</div></div>
 <div class="card"><div class="muted">Settimana più carica</div><div class="big" id="k-picco">—</div><div class="muted">TSS in una settimana</div></div>
@@ -562,7 +569,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 
 <section class="card plan" id="settimana">
 <div class="wkhead"><button type="button" class="btn ghost arrow" id="prev" aria-label="Settimana precedente">‹</button><h2>Settimana <span id="w-n">—</span> · <span id="w-fase">—</span> · <span id="w-tipo">—</span></h2><button type="button" class="btn ghost arrow" id="next" aria-label="Settimana successiva">›</button></div>
-<p class="muted">Dal <span id="w-ini">—</span> · bici <span id="w-ore">—</span> h · forza <span id="w-forza">—</span> h · lungo <span id="w-lh">—</span> h (≈ <span id="w-lkm">—</span> km, <span id="w-ldp">—</span> m D+) · TSS obiettivo <b id="w-tt">—</b> (piano <span id="w-tp">—</span>)</p>
+<p class="muted">Dal <span id="w-ini">—</span> · bici <span id="w-ore">—</span> h · forza <span id="w-forza">—</span> h · <span id="w-lw">lungo <span id="w-lh">—</span> h (≈ <span id="w-lkm">—</span> km, <span id="w-ldp">—</span> m D+)</span><span id="w-gw" hidden></span> · TSS obiettivo <b id="w-tt">—</b> (piano <span id="w-tp">—</span>)</p>
 <p class="adv" id="w-adv">—</p>
 <div class="ogw"><button type="button" class="btn ghost" id="ogw-btn">Ore di questa settimana</button> <span class="muted" id="ogw-tag"></span><div id="ogw-box" hidden><div class="ogedit" id="ogw-ed"></div><div class="form"><button type="button" class="btn" id="ogw-ok">Salva per questa settimana</button><button type="button" class="btn ghost" id="ogw-reset">Torna alle ore abituali</button></div></div></div>
 <p><b>Obiettivo della settimana:</b> <span id="w-focus">—</span></p>
@@ -761,7 +768,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.54 · 01/12/2026';
+const APP_VER = '1.55 · 01/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -888,7 +895,8 @@ function profilo(r) {
   if (avail.some((d) => (slotOf[d] === 'mar' || slotOf[d] === 'gio') && og[d] < 0.9)) e.push('Le sedute di qualità chiedono circa 1 ora: nei giorni con meno tempo si accorciano.');
   if (modalita === 'evento' && durata_h > lungo_cap) e.push(`Il giorno con più tempo ha ${fmtH(lungo_cap)}: per ${km} km l’uscita lunga ne richiederebbe di più.`);
   const garaKey = modalita === 'evento' && r.gara ? garaKeyOf(r.gara, +r.ftp_out || 260, peso, disciplina) : null;
-  return {garaKey, modalita, nome_evento, data_evento, data_evento_txt: it(data_evento), obiettivo_gen, obiettivo_txt, inizio_piano, inizio_txt: it(inizio_piano), n_piano, durata_sett: durata_gen, fine_txt, giorni, km, dplus, ore_sett: ore, m_per_km: Math.round(mpk), tipo, terreno, durata, durata_h, lungo_cap, forza, livello, giorni_sett, og, slotOf, lungoDay, disciplina, ftp_recente: r.ftp_recente === true && !ftpOld, ftp_data: r.ftp_data || null, ftp_old: ftpOld, eta, peso, altezza, sesso, hrmax, wkg, enfasi: e.join(' ')};
+  const eventi = Array.isArray(r.eventi) ? r.eventi.filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.data) && (e.tipo === 'B' || e.tipo === 'C')) : [];
+  return {eventi, garaKey, modalita, nome_evento, data_evento, data_evento_txt: it(data_evento), obiettivo_gen, obiettivo_txt, inizio_piano, inizio_txt: it(inizio_piano), n_piano, durata_sett: durata_gen, fine_txt, giorni, km, dplus, ore_sett: ore, m_per_km: Math.round(mpk), tipo, terreno, durata, durata_h, lungo_cap, forza, livello, giorni_sett, og, slotOf, lungoDay, disciplina, ftp_recente: r.ftp_recente === true && !ftpOld, ftp_data: r.ftp_data || null, ftp_old: ftpOld, eta, peso, altezza, sesso, hrmax, wkg, enfasi: e.join(' ')};
 }
 
 const hOf = (t) => { const m = String(t).match(/^(\d+)h(\d{2})?|^(\d+)['’]/); return m ? (m[3] ? +m[3] / 60 : +m[1] + (m[2] ? +m[2] / 60 : 0)) : 1; };
@@ -953,6 +961,27 @@ function adattato(p, reg) {
     const bikeFull = bike;
     const orig = {}, skip = {}, extra = [];
     (Array.isArray(md.moves) ? md.moves : []).forEach((m) => { if (!m || !DOW.includes(m.from) || !DOW.includes(m.to) || m.from === m.to) return; [days[m.from], days[m.to]] = [days[m.to], days[m.from]]; const a = mins[m.from], b = mins[m.to]; if (b === undefined) delete mins[m.from]; else mins[m.from] = b; if (a === undefined) delete mins[m.to]; else mins[m.to] = a; orig[m.to] = m.from; if (/^Riposo/.test(days[m.from])) delete orig[m.from]; else orig[m.from] = m.to; });
+    if (p.eventi && p.eventi.length) { const w0 = t0 + i * 7 * DAY, evDay = {}, isL = (t) => /^(Lungo|Gravel|PROVA|MTB)/.test(t || '');
+      DOW.forEach((d, di) => { const dt = w0 + di * DAY; let best = null;
+        p.eventi.forEach((ev) => { const dd = Math.round((dt - Date.parse(ev.data)) / DAY); if (dd >= -3 && dd <= 2 && (!best || Math.abs(dd) < Math.abs(best.dd))) best = {ev, dd}; });
+        if (!best) return; const {ev, dd} = best; const t = days[d] || '', rest = /^Riposo/.test(t), fz = /^Forza/.test(t), q = /×|TEST|soglia|sweet|VO2|tempo|torque/.test(t), lg = isL(t);
+        if (/TEST/.test(t)) { if (dd !== 0) { extra.push(`Il test FTP di ${GIORNI[d].toLowerCase()} è a ridosso di una gara: fallo almeno 3 giorni dopo, da riposato.`); return; } extra.push('La gara prende il posto del test FTP: rifallo nella prossima settimana facile.'); }
+        if (dd === 0) { const h = evDur(ev, p); days[d] = `GARA ${ev.tipo}: ${ev.nome} · ${ev.km} km, ${ev.dplus} m D+ · ≈ ${fmtH(h)}`; mins[d] = Math.round(h * 60); evDay[d] = ev; return; }
+        if (ev.tipo === 'B') {
+          if (dd === -1) { if (!rest) { days[d] = "30' Z2 [60-70] + 3×1' ritmo gara [92] (attivazione, domani gara)"; mins[d] = 40; } }
+          else if (dd === -2) { if (fz) { days[d] = 'Riposo (due giorni alla gara)'; delete mins[d]; } else if (q || lg) { days[d] = '1h Z2 [58-68] (due giorni alla gara)'; mins[d] = 60; } }
+          else if (dd === -3) { if (fz) days[d] = 'Forza leggera (2 serie, −30%)'; else if (lg) { days[d] = '1h30 Z2 [58-68] (tre giorni alla gara)'; mins[d] = 90; } else if (q) { days[d] = "1h Z2 [58-68] + 3×2' [100-105] (tre giorni alla gara)"; mins[d] = 60; } }
+          else if (dd === 1) { if (!rest) { days[d] = "45' Z1 [50-60] recupero dalla gara, o riposo"; mins[d] = 45; } }
+          else if (dd === 2) { if (fz) { days[d] = 'Riposo (recupero dalla gara)'; delete mins[d]; } else if (q || lg) { days[d] = '1h Z2 [58-68] (recupero dalla gara)'; mins[d] = 60; } }
+        } else {
+          if (dd === -1) { if (fz) { days[d] = 'Riposo (domani gara)'; delete mins[d]; } else if (q || lg) { days[d] = '1h Z2 [58-68] (domani gara)'; mins[d] = 60; } }
+          else if (dd === 1) { if (!rest) { days[d] = "45' Z1 [50-60] recupero dalla gara, o riposo"; mins[d] = 45; } }
+        }
+      });
+      const evD = Object.keys(evDay);
+      if (evD.length) { DOW.forEach((d) => { if (!evDay[d] && isL(days[d])) { const hh = Math.min(1.5, ogW[d] || 1.5); days[d] = `${fmtH(hh)} Z2 [58-68] (il lungo di questa settimana è la gara)`; mins[d] = hh * 60; } });
+        evD.forEach((d) => { const ev = evDay[d]; extra.push(ev.tipo === 'B' ? `Gara B ${GIORNI[d].toLowerCase()}: i 2–3 giorni prima sono più leggeri, i 2 dopo di recupero. Corri al ritmo del piano di gara, non oltre.` : `Gara C ${GIORNI[d].toLowerCase()}: è un allenamento, fai il tuo ritmo e non scaricare prima.`); }); }
+    }
     const MOT = {tempo: 'mancanza di tempo', infortunio: 'infortunio o dolore', malattia: 'malattia', altro: 'sostituito con un tuo allenamento'};
     let injured = false, keySkip = false; const preSkip = Object.assign({}, days), preMins = Object.assign({}, mins);
     DOW.forEach((d) => {
@@ -1026,6 +1055,14 @@ function adattato(p, reg) {
 
 const wIn = (f, a, b) => b ? `${Math.round(f * a / 100)}–${Math.round(f * b / 100)} W` : `${Math.round(f * a / 100)} W`;
 const watts = (t, f) => String(t || '').replace(/\[(\d+)(?:-(\d+))?\]/g, (m, a, b) => wIn(f.ftp_in, a, b)).replace(/\{(\d+)(?:-(\d+))?\}/g, (m, a, b) => wIn(f.ftp_out, a, b));
+const evCache = {};
+function evDur(ev, p) {
+  if (ev.gara && ev.gara.e) { const ftp0 = +(memory.imp || {}).ftp_out || 260, k = [ev.id, ftp0, p.peso, p.disciplina].join('|'); if (evCache[k] === undefined) { try { evCache[k] = Math.round(garaPlan(ev.gara, ftp0, p.peso, p.disciplina).T / 3600 * 4) / 4; } catch (e) { evCache[k] = null; } } if (evCache[k]) return evCache[k]; }
+  const km = +ev.km || 50, mpk = (+ev.dplus || 0) / km, disc = p.disciplina; const ftp = +(memory.imp || {}).ftp_out || 0, peso = +p.peso || 0;
+  const wkgF = peso && ftp ? Math.min(1.2, Math.max(0.8, Math.pow((ftp / peso) / 3.5, 0.4))) : 1;
+  const spd = (disc === 'strada' ? Math.min(34, Math.max(18, 30 - 0.3 * mpk)) : disc === 'xc' ? Math.min(24, Math.max(11, 21 - 0.12 * mpk)) : Math.min(26, Math.max(14, 25 - 0.3 * mpk))) * wkgF;
+  return Math.round(km / spd * 4) / 4;
+}
 let garaCache = {};
 function garaKeyOf(G, ftp, peso, disc) {
   const ck = [G.km, G.dplus, G.e.length, ftp, peso, disc].join('|'); if (garaCache[ck] !== undefined) return garaCache[ck];
@@ -1525,10 +1562,8 @@ function garaPlan(G, ftp, peso, disc) {
   if (G.km - last > 0.5) segs.push({tipo: 'tratto', km0: last, km1: G.km, w: base, sec: T - tOf(last)});
   return {T, IF, base, g, ore, segs, climbs, cW, cT, trk, vmed: G.km / h};
 }
-function renderGara() {
-  const sec = $('gara'), box = $('gara-b'); if (!sec) return; const G = memory.imp && memory.imp.gara;
-  if (!S.configured || !G || S.p.modalita !== 'evento') { sec.hidden = true; return; } sec.hidden = false;
-  const ftp = S.ftp.ftp_out, R = garaPlan(G, ftp, S.p.peso, S.p.disciplina); const hm = (sec2) => fmtH(sec2 / 3600), mm = (sec2) => { const m = Math.round(sec2 / 60); return m >= 60 ? fmtH(m / 60) : m + '′'; };
+function garaHtml(G, ftp) {
+  const R = garaPlan(G, ftp, S.p.peso, S.p.disciplina); const hm = (sec2) => fmtH(sec2 / 3600), mm = (sec2) => { const m = Math.round(sec2 / 60); return m >= 60 ? fmtH(m / 60) : m + '′'; };
   const cl = R.climbs.map((c) => Object.assign({}, c, {st: 'ok'})); const prof = climbProfile(R.trk, cl);
   let html = `<p class="muted">${escH(G.nome)} · ${num(G.km, 1)} km · ${num(G.dplus)} m D+ · FTP fuori ${ftp} W</p>`;
   html += `<div class="gara-k"><div><span>Tempo stimato</span><b>${hm(R.T)}</b></div><div><span>Media</span><b>${num(R.vmed, 1)} km/h</b></div><div><span>Watt in pianura</span><b>${R.base} W</b></div><div><span>Intensità (IF)</span><b>${num(R.IF, 2)}</b></div></div>`;
@@ -1541,9 +1576,69 @@ function renderGara() {
   html += '</tbody></table></div>';
   const lunghe = R.segs.filter((sg) => sg.tipo === 'salita' && sg.sec >= 900);
   html += `<p class="muted">${R.g} g di carboidrati all’ora, a piccole dosi ogni 20′, dal primo quarto d’ora.${R.g >= 80 ? ' Sopra i 60 g/h vai solo se li hai già provati nei lunghi.' : ''}${lunghe.length ? ' Mangia 5–10′ prima delle salite lunghe: ' + lunghe.map((sg) => `km ${num(Math.max(0, sg.km0 - 2), 0)}`).join(', ') + '.' : ''}</p>`;
-  if (S.p.garaKey) { const gk = S.p.garaKey; const nW = S.rows.filter((w) => Object.values(w.days).some((t) => /ritmo salita \d+ della gara/.test(t))).length; if (!nW && gk.min < 8) html += `<p class="muted"><b>Negli allenamenti:</b> le salite della gara durano pochi minuti, quindi soglia e sweet spot restano quelli del piano: contano di più dei blocchi brevi.</p>`; if (nW) html += `<p class="muted"><b>Negli allenamenti:</b> in ${nW} settimane la seduta di qualità del giovedì è costruita sulla salita ${gk.n} (${num(gk.km, 1)} km al ${num(gk.grade, 1)}%, circa ${gk.min}′ al ${gk.pct}% dell’FTP).</p>`; }
   html += `<p class="muted">Stima con il tuo peso più ${S.p.disciplina === 'strada' ? 'una bici da strada' : S.p.disciplina === 'xc' ? 'una MTB' : 'una gravel'}, senza vento: il tempo reale può scostarsi del 10–15%, di più su sterrato rovinato.</p>`;
+  return html;
+}
+function renderGara() {
+  const sec = $('gara'), box = $('gara-b'); if (!sec) return; const G = memory.imp && memory.imp.gara;
+  if (!S.configured || !G || S.p.modalita !== 'evento') { sec.hidden = true; return; } sec.hidden = false;
+  let html = garaHtml(G, S.ftp.ftp_out);
+  if (S.p.garaKey) { const gk = S.p.garaKey; const nW = S.rows.filter((w) => Object.values(w.days).some((t) => /ritmo salita \d+ della gara/.test(t))).length; if (!nW && gk.min < 8) html += `<p class="muted"><b>Negli allenamenti:</b> le salite della gara durano pochi minuti, quindi soglia e sweet spot restano quelli del piano: contano di più dei blocchi brevi.</p>`; if (nW) html += `<p class="muted"><b>Negli allenamenti:</b> in ${nW} settimane la seduta di qualità del giovedì è costruita sulla salita ${gk.n} (${num(gk.km, 1)} km al ${num(gk.grade, 1)}%, circa ${gk.min}′ al ${gk.pct}% dell’FTP).</p>`; }
   box.innerHTML = html;
+}
+function evWarn(ev, list) {
+  const w = [], t = Date.parse(ev.data), p = S.p;
+  if (p.modalita === 'evento' && p.data_evento) { const g = (Date.parse(p.data_evento) - t) / DAY; if (ev.tipo === 'B' && g < 21) w.push('a meno di 3 settimane dall’obiettivo: rischi di arrivarci stanco'); }
+  list.forEach((o) => { if (o !== ev && o.tipo === 'B' && ev.tipo === 'B' && Math.abs(Date.parse(o.data) - t) / DAY < 21) w.push('meno di 3 settimane da un’altra gara B'); });
+  const wk = S.rows.find((r) => t >= Date.parse(r.inizio) && t < Date.parse(r.inizio) + 7 * DAY); if (wk && /Scarico|test/i.test(wk.tipo)) w.push(`cade in una settimana di ${/test/i.test(wk.tipo) ? 'test FTP' : 'scarico'}`);
+  return [...new Set(w)];
+}
+function renderEventi() {
+  const box = $('ev-list'); if (!box || !S.configured) return; const list = (Array.isArray(memory.imp.eventi) ? memory.imp.eventi : []).slice().sort((a, b) => a.data < b.data ? -1 : 1); box.innerHTML = '';
+  list.forEach((ev) => { const li = document.createElement('li'); const dw = DOW[(new Date(ev.data + 'T12:00:00').getDay() + 6) % 7]; const ww = evWarn(ev, list);
+    li.innerHTML = `<span class="evt ${ev.tipo === 'C' ? 'c' : ''}">${ev.tipo}</span><span class="evb"><b>${escH(ev.nome)}</b>${GIORNI[dw]} ${it(ev.data)} · ${ev.km} km, ${ev.dplus} m D+ · ≈ ${fmtH(evDur(ev, S.p))}${ev.gara ? ' · percorso caricato' : ''}${ww.map((x) => `<span class="evw">Attenzione: ${x}.</span>`).join('')}</span><span class="evbt">${ev.gara ? '<button type="button" class="btn ghost evpg">Piano di gara</button>' : ''}<button type="button" class="btn ghost danger evdel">Togli</button></span>`;
+    if (ev.gara) li.querySelector('.evpg').addEventListener('click', () => evGaraView(ev));
+    li.querySelector('.evdel').addEventListener('click', () => { memory.imp.eventi = (memory.imp.eventi || []).filter((x) => x.id !== ev.id); persist(); render(); });
+    box.appendChild(li); });
+}
+function evGaraView(ev) {
+  let ov = $('man-ov'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'man-ov'; ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const card = document.createElement('div'); card.className = 'modal'; ov.appendChild(card);
+  card.innerHTML = `<div class="modal-h"><b>Piano di gara · ${escH(ev.nome)}</b><button type="button" class="modal-x" aria-label="Chiudi">×</button></div><div class="modal-b" id="gara-ev">${ev.tipo === 'C' ? '<p class="muted"><b>Gara C:</b> è un allenamento. Questi sono i watt da gara: se vuoi recuperare in fretta, tieni la pianura un 5–10% sotto.</p>' : ''}${garaHtml(Object.assign({}, ev.gara, {nome: ev.nome}), S.ftp.ftp_out)}</div>`;
+  const close = () => { ov.remove(); document.body.classList.remove('modal-open'); };
+  card.querySelector('.modal-x').addEventListener('click', close);
+  document.body.appendChild(ov); document.body.classList.add('modal-open');
+}
+function evForm() {
+  let ov = $('man-ov'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'man-ov'; ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const card = document.createElement('div'); card.className = 'modal'; ov.appendChild(card);
+  const a = S.rows[0].inizio, z = iso(Date.parse(S.rows[S.rows.length - 1].inizio) + 6 * DAY);
+  card.innerHTML = `<div class="modal-h"><b>Aggiungi una gara</b><button type="button" class="modal-x" aria-label="Chiudi">×</button></div><div class="modal-b">
+<label class="field"><span>Nome</span><input id="ev-nome" type="text" maxlength="50" placeholder="es. Granfondo del lago"></label>
+<label class="field"><span>Data</span><input id="ev-data" type="date" min="${a}" max="${z}"></label>
+<div class="field"><span>Tipo</span><div class="evtipo"><button type="button" class="dlopt on" data-t="B"><b>B · conta</b><span>2–3 giorni più leggeri prima, 2 di recupero dopo</span></button><button type="button" class="dlopt" data-t="C"><b>C · allenamento</b><span>Prende il posto del lungo, niente scarico</span></button></div></div>
+<div class="field"><span>Percorso (facoltativo)</span><input type="file" id="ev-gpxf" hidden><div class="gpx-row"><button type="button" class="btn ghost" id="ev-gpxb">Carica il .gpx</button></div><p class="muted" id="ev-gpxm" style="margin:6px 0 0;font-size:13px">Con il percorso: tempo stimato dal tracciato e piano di gara con watt e alimentazione.</p></div>
+<label class="field"><span>Distanza (km)</span><input id="ev-km" type="number" inputmode="numeric" min="10" max="400" placeholder="es. 90"></label>
+<label class="field"><span>Dislivello (m D+)</span><input id="ev-dp" type="number" inputmode="numeric" min="0" max="10000" placeholder="es. 1200"></label>
+<p class="muted" id="ev-warn" hidden></p></div><div class="modal-f"><p class="bad" id="man-err" hidden></p><div class="form"><button type="button" class="btn" id="man-save">Aggiungi</button><button type="button" class="btn ghost" id="man-cancel">Annulla</button></div></div>`;
+  let evG = null; const gf = card.querySelector('#ev-gpxf'), gm = card.querySelector('#ev-gpxm');
+  card.querySelector('#ev-gpxb').addEventListener('click', () => gf.click());
+  gf.addEventListener('change', (e0) => { const f = e0.target.files && e0.target.files[0]; e0.target.value = ''; if (!f) return; if (!/\.gpx$/i.test(f.name)) { gm.textContent = 'Serve un file .gpx.'; gm.classList.remove('okg'); return; }
+    f.text().then((t) => { const G = garaFromGpx(t, f.name); evG = G; card.querySelector('#ev-km').value = Math.round(G.km); card.querySelector('#ev-dp').value = Math.round(G.dplus / 10) * 10; const nm = card.querySelector('#ev-nome'); if (!nm.value.trim()) nm.value = G.nome; gm.textContent = `Percorso: ${G.nome} · ${num(G.km, 1)} km · ${num(G.dplus)} m D+`; gm.classList.add('okg'); }).catch((er) => { gm.textContent = (er && er.message) || 'Non riesco a leggere il file.'; gm.classList.remove('okg'); }); });
+  let tipo = 'B'; card.querySelectorAll('.evtipo .dlopt').forEach((b) => b.addEventListener('click', () => { tipo = b.dataset.t; card.querySelectorAll('.evtipo .dlopt').forEach((x) => x.classList.toggle('on', x === b)); }));
+  const close = () => { ov.remove(); document.body.classList.remove('modal-open'); };
+  card.querySelector('.modal-x').addEventListener('click', close); card.querySelector('#man-cancel').addEventListener('click', close);
+  card.querySelector('#man-save').addEventListener('click', () => {
+    const nome = card.querySelector('#ev-nome').value.trim().slice(0, 50), data = card.querySelector('#ev-data').value, km = Math.round(+card.querySelector('#ev-km').value), dp = Math.round(+card.querySelector('#ev-dp').value || 0); const er = [];
+    if (!nome) er.push('nome'); if (!data || data < a || data > z) er.push(`data (tra il ${it(a)} e il ${it(z)})`); else if (S.p.modalita === 'evento' && Math.abs(Date.parse(S.p.data_evento) - Date.parse(data)) / DAY < 7) er.push('data: troppo vicina all’obiettivo (meno di 7 giorni)'); else if ((memory.imp.eventi || []).some((x) => x.data === data)) er.push('data: c’è già una gara quel giorno');
+    if (!(km >= 10 && km <= 400)) er.push('distanza (10–400 km)'); if (!(dp >= 0 && dp <= 10000)) er.push('dislivello (0–10.000 m)');
+    const e2 = card.querySelector('#man-err'); if (er.length) { e2.textContent = 'Mancano o non sono validi: ' + er.join(', ') + '.'; e2.hidden = false; return; }
+    memory.imp.eventi = (Array.isArray(memory.imp.eventi) ? memory.imp.eventi : []).concat([Object.assign({id: 'e' + Date.now().toString(36), nome, data, tipo, km, dplus: dp}, evG ? {gara: evG} : {})]); persist(); close(); render();
+    const nw = S.rows.find((r) => Date.parse(data) >= Date.parse(r.inizio) && Date.parse(data) < Date.parse(r.inizio) + 7 * DAY); if (nw) { select(nw.id); }
+  });
+  document.body.appendChild(ov); document.body.classList.add('modal-open'); setTimeout(() => { try { card.querySelector('#ev-nome').focus(); } catch (e) {} }, 50);
 }
 function garaMsg(G) { const m = $('gpx-msg'); if (!m) return; const del = $('gpx-del'); if (G) { m.textContent = `Percorso: ${G.nome} · ${num(G.km, 1)} km · ${num(G.dplus)} m D+`; m.classList.add('okg'); del.hidden = false; } else { m.textContent = 'Con il percorso calcolo tempo, watt per ogni salita e quando mangiare. Distanza e dislivello si compilano da soli.'; m.classList.remove('okg'); del.hidden = true; } }
 function planOf(d) {
@@ -1862,7 +1957,7 @@ function renderAlim(r) {
 function renderWeek() {
   const r = row(); if (!r) return; const p = S.p, f = S.ftp;
   txt('w-n', r.n); txt('w-fase', r.fase); txt('w-tipo', r.tipo); txt('w-ini', it(r.inizio));
-  txt('w-ore', num(r.ore_bici, 2)); txt('w-forza', num(r.ore_forza, 2)); txt('w-lh', num(r.lungo_h, 2)); txt('w-lkm', r.lungo_km); txt('w-ldp', r.lungo_dplus);
+  txt('w-ore', num(r.ore_bici, 2)); txt('w-forza', num(r.ore_forza, 2)); { const gd = DOW.find((x) => /^GARA [BC]:/.test(r.days[x] || '')); $('w-lw').hidden = !!gd; $('w-gw').hidden = !gd; if (gd) $('w-gw').textContent = `gara ${r.days[gd].slice(5, 6)} ${GIORNI[gd].toLowerCase()} al posto del lungo`; } txt('w-lh', num(r.lungo_h, 2)); txt('w-lkm', r.lungo_km); txt('w-ldp', r.lungo_dplus);
   txt('w-tt', r.tss_target); txt('w-tp', r.tss_piano); txt('w-focus', r.focus);
   const q = []; if (r.test) q.push('Settimana con test FTP: subito dopo aggiorna l’FTP, tutti i watt del piano si ricalcolano.'); if (r.nota) q.push(r.nota); if (r.tss_reale !== null) q.push(`Fatto: ${r.tss_reale} TSS${r.stimato ? ' (stimato da ore e RPE)' : ''}, ${r.aderenza}% dell’obiettivo.`);
   txt('w-adv', q.length ? q.join(' ') : 'Nessuna correzione dai carichi: segui il piano così com’è.');
@@ -1925,7 +2020,7 @@ function renderTables() {
 
 let setupOpen = false;
 function setupUi() { const c = !!S.configured, bar = $('setupbar'), box = $('setup'), bt = $('sb-tog'); if (!bar) return; bar.hidden = !c; box.hidden = c && !setupOpen; bt.textContent = setupOpen ? 'Chiudi i dati' : 'Modifica i dati'; bt.setAttribute('aria-expanded', String(!box.hidden)); if (c && S.p) { const p = S.p; $('sb-s').textContent = (p.modalita === 'evento' ? `${p.nome_evento} · ${p.data_evento_txt}` : `Obiettivo: ${p.obiettivo_txt}`) + ` · FTP ${S.ftp.ftp_out}/${S.ftp.ftp_in} W` + (p.forza ? ' · con forza' : ''); } }
-function render() { compute(); if (typeof creaLbl === 'function') creaLbl(); document.querySelectorAll('.plan').forEach((e) => { if (!S.configured) e.hidden = true; else if (!e.classList.contains('h-ev') && !e.classList.contains('h-gen') && e.id !== 'sez-forza') e.hidden = false; }); $('welcome').hidden = S.configured; setupUi(); if (!S.configured) return; renderHeader(); renderChart(); renderWeek(); renderTables(); renderGara(); }
+function render() { compute(); if (typeof creaLbl === 'function') creaLbl(); document.querySelectorAll('.plan').forEach((e) => { if (!S.configured) e.hidden = true; else if (!e.classList.contains('h-ev') && !e.classList.contains('h-gen') && e.id !== 'sez-forza') e.hidden = false; }); $('welcome').hidden = S.configured; setupUi(); if (!S.configured) return; renderHeader(); renderChart(); renderWeek(); renderTables(); renderGara(); renderEventi(); }
 function select(id) { sel = id; renderChart(); renderWeek(); renderTables(); fillLog(); $('ok-log').hidden = true; }
 
 function flag(id, ok) {
@@ -1961,7 +2056,7 @@ function saveAll(okId, over) {
   const dEl = $('data'), iEl = $('inizio');
   const dataOk = !!(dEl.value && dEl.validity.valid), iOk = !!(iEl.value && iEl.validity.valid);
   const dur = Math.round(+$('durata').value), durOk = dur >= 6 && dur <= 52;
-  const d = Object.assign({eta: Math.round(+$('eta').value) || null, sesso: $('sesso').value || null, altezza: Math.round(+$('altezza').value) || null, peso: Math.round(+$('peso').value * 10) / 10 || null, disciplina: disc || 'gravel', ftp_recente: !!$('ftp-data').value && Date.parse($('ftp-data').value) <= oggiMs() && (Date.parse($('inizio').value || iso(oggiMs())) - Date.parse($('ftp-data').value)) / DAY <= 28, ftp_data: $('ftp-data').value || null, attrezzi: Array.isArray(memory.imp.attrezzi) ? memory.imp.attrezzi : ATT_DEF, custom: memory.imp.custom || null, ftp_out: Math.round(+$('ftpout').value), ftp_in: Math.round(+$('ftpin').value), modalita: mod, nome_evento: $('nome').value.slice(0, 60), data_evento: dataOk ? dEl.value : p.data_evento, obiettivo_gen: $('objgen').value || 'ftp', km: Math.round(+$('km').value), dplus: Math.round(+$('dplus').value), terreno_gen: $('terreno').value || '', ore_giorno: readOg(), livello: $('livello').value || (S.configured ? p.livello : ''), forza: p.forza, inizio_piano: iOk ? snap(iEl.value) : p.inizio_piano, durata_sett: durOk ? dur : p.durata_sett, gara: pendingGara !== undefined ? pendingGara : (memory.imp.gara || null)}, over || {});
+  const d = Object.assign({eta: Math.round(+$('eta').value) || null, sesso: $('sesso').value || null, altezza: Math.round(+$('altezza').value) || null, peso: Math.round(+$('peso').value * 10) / 10 || null, disciplina: disc || 'gravel', ftp_recente: !!$('ftp-data').value && Date.parse($('ftp-data').value) <= oggiMs() && (Date.parse($('inizio').value || iso(oggiMs())) - Date.parse($('ftp-data').value)) / DAY <= 28, ftp_data: $('ftp-data').value || null, attrezzi: Array.isArray(memory.imp.attrezzi) ? memory.imp.attrezzi : ATT_DEF, custom: memory.imp.custom || null, ftp_out: Math.round(+$('ftpout').value), ftp_in: Math.round(+$('ftpin').value), modalita: mod, nome_evento: $('nome').value.slice(0, 60), data_evento: dataOk ? dEl.value : p.data_evento, obiettivo_gen: $('objgen').value || 'ftp', km: Math.round(+$('km').value), dplus: Math.round(+$('dplus').value), terreno_gen: $('terreno').value || '', ore_giorno: readOg(), livello: $('livello').value || (S.configured ? p.livello : ''), forza: p.forza, inizio_piano: iOk ? snap(iEl.value) : p.inizio_piano, durata_sett: durOk ? dur : p.durata_sett, gara: pendingGara !== undefined ? pendingGara : (memory.imp.gara || null), eventi: Array.isArray(memory.imp.eventi) ? memory.imp.eventi : []}, over || {});
   const errs = [];
   const chk = (cond, id, txt) => { if (!cond) errs.push([id, txt]); };
   if (mod === 'evento') chk(dataOk || !!over, 'data', 'data dell’evento');
@@ -2012,6 +2107,7 @@ document.addEventListener('change', (ev) => { const t = ev.target; if (t && t.cl
 $('mod-ev').addEventListener('click', () => setMode('evento'));
 $('mod-gen').addEventListener('click', () => setMode('generico'));
 $('gpx-btn').addEventListener('click', () => $('gpxfile').click());
+$('ev-add').addEventListener('click', () => { if (S.configured) evForm(); });
 $('gpxfile').addEventListener('change', (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return; const m = $('gpx-msg');
   if (!/\.gpx$/i.test(f.name)) { m.textContent = 'Serve un file .gpx.'; m.classList.remove('okg'); return; }
   f.text().then((t) => { const G = garaFromGpx(t, f.name); pendingGara = G; $('km').value = Math.round(G.km); $('dplus').value = Math.round(G.dplus / 10) * 10; if (!$('nome').value || $('nome').value === 'Il mio evento') $('nome').value = G.nome; garaMsg(G); if (S.configured) setDirty(true); }).catch((e) => { m.textContent = (e && e.message) || 'Non riesco a leggere il file.'; m.classList.remove('okg'); }); });
@@ -2523,6 +2619,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.55", "01/12", "Gare intermedie B e C in tutti e due i tipi di piano: la settimana si adatta da sola (scarico prima e recupero dopo per le B, al posto del lungo per le C), con avvisi se sono troppo vicine. Con il .gpx anche loro hanno il piano di gara."],
   ["1.54", "01/12", "Con il .gpx della gara, nelle settimane di carico delle fasi Build 2 e Specifico il giovedì diventa un blocco sempre più lungo sulla salita principale, e i lunghi a ritmo gara usano i watt del piano di gara."],
   ["1.53", "01/12", "Piano di gara dal .gpx del percorso: tempo stimato, watt per ogni salita e quando mangiare e bere, ora per ora. Distanza e dislivello si compilano da soli."],
   ["1.52", "01/12", "Avanzamento: due barre con la percentuale di piano completata e l’adesione al piano (TSS fatto su TSS previsto; le settimane finite e non registrate contano come 0)."],["1.48", "30/11", "Con il file .fit riconosco le salite vere dell’uscita e le confronto con i watt previsti; altimetria con le salite colorate e commento del preparatore con cosa fare il giorno dopo."], ["1.47", "29/11", "Video introduttivo: parte al primo tocco anche su iPhone, senza dover premere pausa e play."], ["1.46", "29/11", "Video introduttivo: si carica anche su iPhone; se non parte, c’è il link per aprirlo a parte."], ["1.45", "29/11", "Video introduttivo con voce: si propone all’apertura, con la spunta «Non mostrarlo più». Si rivede da Novità."], ["1.44", "28/11", "Data dell’ultimo test FTP al posto della spunta: se manca o è di più di 4 settimane prima dell’inizio del piano, il piano parte con un nuovo test."], ["1.37", "28/11", "Un solo formato .zwo per Zwift, MyWhoosh e TrainingPeaks, lungo compreso."], ["1.36", "28/11", "Settimana intera scaricabile in un unico .zip anche in .zwo e .fit, oltre ai singoli giorni."], ["1.34", "28/11", "Sedute del piano segnate come fatte con i dati del .fit e voto da 1 a 10 rispetto ai target."], ["1.33", "28/11", "Importazione del file .fit (o dello .zip di Garmin) dal ciclocomputer."], ["1.32", "28/11", "Allenamento tuo con dati specifici (tempo, km, dislivello, watt, NP, FC, kJ, TSS) in una finestra a comparsa."], ["1.31", "28/11", "Allenamento inserito a mano al posto di una seduta saltata."], ["1.29", "28/11", "Settimana completa in .zip per TrainingPeaks."], ["1.28", "28/11", "Cambiando le ore a settimana iniziata, i giorni già passati restano com’erano."], ["1.27", "28/11", "Ore disponibili diverse per ogni settimana, avviso del lunedì e promemoria nel calendario."], ["1.25", "26/11", "Avviso per registrare la settimana e promemoria della domenica nel calendario."], ["1.24", "26/11", "Tolto il pulsante «Ricomincia il ciclo»."], ["1.20", "26/11", "Controllo del peso nella settimana del test FTP."], ["1.19", "26/11", "Tolta la sezione Richieste e commenti."], ["1.18", "26/11", "Barra «Aggiorna il piano» che compare quando modifichi i dati."], ["1.15", "25/11", "Recupero della bici saltata al posto della palestra."], ["1.14", "25/11", "Allenamento alternativo più facile per le giornate storte."], ["1.13", "25/11", "Data su ogni allenamento e giorno di oggi evidenziato."], ["1.12", "25/11", "Durata e fine del piano aggiornate mentre scegli le date; avviso oltre 52 settimane."], ["1.11", "25/11", "Cadenza da tenere in ogni passo dei file .fit."], ["1.10", "25/11", "Profilo dei carichi anche nel lungo."], ["1.9", "25/11", "File .fit per Garmin e Hammerhead Karoo."], ["1.8", "25/11", "Obiettivo generico: terreno al posto di km e dislivello."], ["1.5", "24/11", "Elenco dei dati mancanti quando crei il piano."], ["1.0–1.4", "24/11", "Prima versione: piano su FTP, obiettivo e ore disponibili, file .zwo, forza in palestra, alimentazione, PDF, dati dell’atleta, tema verde."]];
