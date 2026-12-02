@@ -82,6 +82,13 @@ input::placeholder{color:var(--muted);opacity:.7}
 #crea{text-align:center}
 #savebar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto;padding:10px 10px 10px 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(16,24,40,.25);font-weight:700;font-size:14px}
 #savebar[hidden]{display:none}
+.tab-off{display:none!important}.oggi-h,.oggi-none{display:none}
+body.t-oggi #settimana>:not(.days):not(.oggi-h):not(.oggi-none):not(.tpw){display:none!important}body.t-oggi #settimana .oggi-h{display:block;margin:0 0 8px}body.t-oggi #settimana .oggi-none:not([hidden]){display:block}body.t-oggi #settimana .day:not(.today){display:none!important}body.tabs:not(.t-piano) .hero .plan:not(.test-alert),body.tabs:not(.t-piano) .hero .sub{display:none!important}body.t-gare .hero .test-alert,body.t-dati .hero .test-alert{display:none!important}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}.tabbar[hidden]{display:none}.tabbar button{appearance:none;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;font-weight:600;padding:4px 2px;border-radius:12px;cursor:pointer;min-width:0}.tabbar button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tabbar button.on{color:var(--accent)}.tabbar button.on svg{stroke-width:2.3}
+body.tabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}body.tabs #savebar{bottom:calc(78px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:520px;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.12)}}
+@media (prefers-reduced-motion:no-preference){body.tabs [data-tab]:not(.tab-off){animation:wpTab .25s ease-out}@keyframes wpTab{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+@media print{.tabbar{display:none!important}.tab-off{display:revert!important}}
 .seg{display:flex;gap:4px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;margin-bottom:16px}
 .seg .btn{flex:1;border-radius:999px}
 .seg .ghost{background:transparent;border:0;color:var(--muted)}
@@ -429,7 +436,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.55 · 01/12/2026)</p>
+<p class="ver" id="ver">(versione 1.56 · 02/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -437,11 +444,11 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <p class="muted h-gen plan" hidden>Obiettivo generico: <b id="h-obj">—</b> · ciclo di <span id="h-ng">—</span> settimane dal <span class="h-ini">—</span> al <span class="h-fine">—</span> · lunghi fino a <span id="h-kmg">—</span> · terreno <span id="h-ter">—</span></p>
 <p class="test-alert plan" id="test-alert" hidden></p>
 </header>
-<div class="card fbk" id="ogb" hidden><b id="ogb-t"></b><p class="fbk-p" id="ogb-s"></p><div class="form" id="ogb-q"><button type="button" class="btn" id="ogb-same">Sì, come sempre</button><button type="button" class="btn ghost" id="ogb-chg">Cambia</button></div><div id="ogb-box" hidden><p class="fbk-p" id="ogb-past" hidden>I giorni già passati restano come sono: cambiano solo da oggi in poi.</p><div class="ogedit" id="ogb-ed"></div><div class="form"><button type="button" class="btn" id="ogb-ok">Conferma</button><button type="button" class="btn ghost" id="ogb-back">Annulla</button></div></div><button type="button" class="btn ghost small-link" id="ics-ore">Promemoria ogni lunedì alle 7:30 nel calendario</button></div>
-<div class="card fbk" id="fbk" hidden><b id="fbk-t"></b><p class="fbk-p">Bastano ore, fatica e, se lo sai, il TSS: il piano si adatta a come è andata.</p><div class="form"><button type="button" class="btn" id="fbk-go">Registrala</button><button type="button" class="btn ghost" id="fbk-no">Più tardi</button></div></div>
+<div class="card fbk" id="ogb" data-tab="oggi settimana" hidden><b id="ogb-t"></b><p class="fbk-p" id="ogb-s"></p><div class="form" id="ogb-q"><button type="button" class="btn" id="ogb-same">Sì, come sempre</button><button type="button" class="btn ghost" id="ogb-chg">Cambia</button></div><div id="ogb-box" hidden><p class="fbk-p" id="ogb-past" hidden>I giorni già passati restano come sono: cambiano solo da oggi in poi.</p><div class="ogedit" id="ogb-ed"></div><div class="form"><button type="button" class="btn" id="ogb-ok">Conferma</button><button type="button" class="btn ghost" id="ogb-back">Annulla</button></div></div><button type="button" class="btn ghost small-link" id="ics-ore">Promemoria ogni lunedì alle 7:30 nel calendario</button></div>
+<div class="card fbk" id="fbk" data-tab="oggi settimana" hidden><b id="fbk-t"></b><p class="fbk-p">Bastano ore, fatica e, se lo sai, il TSS: il piano si adatta a come è andata.</p><div class="form"><button type="button" class="btn" id="fbk-go">Registrala</button><button type="button" class="btn ghost" id="fbk-no">Più tardi</button></div></div>
 
-<section class="card setupbar" id="setupbar" hidden><div class="sb-t"><b>Dati del piano</b><span class="muted" id="sb-s"></span></div><button type="button" class="btn ghost" id="sb-tog" aria-expanded="false" aria-controls="setup">Modifica i dati</button></section>
-<div id="setup">
+<section class="card setupbar" id="setupbar" data-tab="dati" hidden><div class="sb-t"><b>Dati del piano</b><span class="muted" id="sb-s"></span></div><button type="button" class="btn ghost" id="sb-tog" aria-expanded="false" aria-controls="setup">Modifica i dati</button></section>
+<div id="setup" data-tab="dati">
 <section class="card goal" id="obiettivo">
 <h2>Programma e obiettivo</h2>
 <div class="seg"><button type="button" class="btn" id="mod-ev">Per un evento</button><button type="button" class="btn ghost" id="mod-gen">Obiettivo generico</button></div>
@@ -538,21 +545,22 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <p class="bad msg-bad" hidden>Non salvato: controlla i valori e riprova.</p>
 </section>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="Sezioni" hidden><button type="button" data-t="oggi" aria-label="Oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Oggi</span></button><button type="button" data-t="settimana" aria-label="Settimana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Settimana</span></button><button type="button" data-t="piano" aria-label="Piano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Piano</span></button><button type="button" data-t="gare" aria-label="Gare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Gare</span></button><button type="button" data-t="dati" aria-label="I miei dati"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>I miei dati</span></button></nav>
 <div id="savebar" hidden><span>Dati modificati</span><button type="button" class="btn" id="save-bar">Aggiorna il piano</button></div>
 
 
-<section class="card plan prog" id="avanz">
+<section class="card plan prog" id="avanz" data-tab="piano">
 <h2>Avanzamento</h2>
 <div class="pb"><div class="pb-h"><span>Completamento del piano</span><b id="pb1-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Completamento del piano" aria-valuemin="0" aria-valuemax="100" id="pb1"><i id="pb1-f"></i></div><p class="muted" id="pb1-s"></p></div>
 <div class="pb"><div class="pb-h"><span>Adesione al piano</span><b id="pb2-v">—</b></div><div class="pb-t" role="progressbar" aria-label="Adesione al piano" aria-valuemin="0" aria-valuemax="100" id="pb2"><i id="pb2-f"></i></div><p class="muted" id="pb2-s"></p></div>
 </section>
-<section class="card plan" id="eventi">
+<section class="card plan" id="eventi" data-tab="gare">
 <h2>Gare intermedie</h2>
 <p class="muted" id="ev-intro">Gare o granfondo prima del tuo obiettivo. <b>B</b>: conta, scarichi 2–3 giorni prima. <b>C</b>: è un allenamento, prende il posto del lungo.</p>
 <ul class="evlist" id="ev-list"></ul>
 <button type="button" class="btn ghost" id="ev-add">Aggiungi una gara</button>
 </section>
-<section class="kpi plan">
+<section class="kpi plan" data-tab="piano">
 <div class="card"><div class="muted">Ore totali di piano</div><div class="big" id="k-ore">—</div><div class="muted">bici + forza, tutto il piano</div></div>
 <div class="card"><div class="muted">Settimana più carica</div><div class="big" id="k-picco">—</div><div class="muted">TSS in una settimana</div></div>
 <div class="card"><div class="muted">Uscita più lunga</div><div class="big" id="k-lungo">—</div><div class="muted">ore</div></div>
@@ -560,19 +568,20 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 </section>
 
 
-<section class="plan">
+<section class="plan" data-tab="piano">
 <h2>Carico settimanale: obiettivo e fatto</h2>
 <p class="muted">Barre = TSS obiettivo, che segue il programma impostato e si abbassa se le settimane registrate vanno male. Punto = TSS fatto. Tocca una barra per aprire la settimana.</p>
 <div class="chart" id="chart"></div>
 <div class="legend" id="legend"></div>
 </section>
 
-<section class="card plan" id="settimana">
+<section class="card plan" id="settimana" data-tab="oggi settimana">
 <div class="wkhead"><button type="button" class="btn ghost arrow" id="prev" aria-label="Settimana precedente">‹</button><h2>Settimana <span id="w-n">—</span> · <span id="w-fase">—</span> · <span id="w-tipo">—</span></h2><button type="button" class="btn ghost arrow" id="next" aria-label="Settimana successiva">›</button></div>
 <p class="muted">Dal <span id="w-ini">—</span> · bici <span id="w-ore">—</span> h · forza <span id="w-forza">—</span> h · <span id="w-lw">lungo <span id="w-lh">—</span> h (≈ <span id="w-lkm">—</span> km, <span id="w-ldp">—</span> m D+)</span><span id="w-gw" hidden></span> · TSS obiettivo <b id="w-tt">—</b> (piano <span id="w-tp">—</span>)</p>
 <p class="adv" id="w-adv">—</p>
 <div class="ogw"><button type="button" class="btn ghost" id="ogw-btn">Ore di questa settimana</button> <span class="muted" id="ogw-tag"></span><div id="ogw-box" hidden><div class="ogedit" id="ogw-ed"></div><div class="form"><button type="button" class="btn" id="ogw-ok">Salva per questa settimana</button><button type="button" class="btn ghost" id="ogw-reset">Torna alle ore abituali</button></div></div></div>
 <p><b>Obiettivo della settimana:</b> <span id="w-focus">—</span></p>
+<h2 class="oggi-h">Oggi</h2><p class="muted oggi-none" id="oggi-none" hidden></p>
 <div class="days">
 <div class="day" id="day-lun"><b>Lunedì <span class="ddate" id="dd-lun"></span> <span id="dh-lun"></span></b><span id="d-lun">—</span><div class="pesobox" id="pz-lun" hidden></div><button type="button" class="btn ghost zwo" data-d="lun" hidden>Scarica .zwo</button><button type="button" class="btn ghost fitb" data-d="lun" hidden>Scarica .fit (Garmin, Karoo)</button><div class="act" id="act-lun"></div><details class="more"><summary>Dettagli</summary><div class="more-body" id="x-lun"></div></details></div>
 <div class="day" id="day-mar"><b>Martedì <span class="ddate" id="dd-mar"></span> <span id="dh-mar"></span></b><span id="d-mar">—</span><div class="pesobox" id="pz-mar" hidden></div><button type="button" class="btn ghost zwo" data-d="mar" hidden>Scarica .zwo</button><button type="button" class="btn ghost fitb" data-d="mar" hidden>Scarica .fit (Garmin, Karoo)</button><div class="act" id="act-mar"></div><details class="more"><summary>Dettagli</summary><div class="more-body" id="x-mar"></div></details></div>
@@ -613,12 +622,12 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <p class="muted">Senza TSS lo stimo da ore e RPE. Sotto il 75% dell’obiettivo o con RPE 9–10, la settimana dopo cala del 10%. Sopra il 115% non aggiungo carico. Poi si rientra verso il piano del 5% a settimana.</p>
 </section>
 
-<section class="card plan" id="gara" hidden>
+<section class="card plan" id="gara" data-tab="gare" hidden>
 <h2>Piano di gara</h2>
 <div id="gara-b"></div>
 </section>
 
-<section class="card plan" id="alim">
+<section class="card plan" id="alim" data-tab="oggi settimana">
 <h2>Alimentazione del giorno</h2>
 <p class="adv"><b>Sono solo consigli indicativi</b>, calcolati su peso e tipo di allenamento con le linee guida generali per gli sport di resistenza. Non sostituiscono un nutrizionista o un medico: adattali a fame, gusti, allergie, intolleranze ed esigenze di salute.</p>
 <div class="seg seg7" id="alim-days" role="group" aria-label="Giorno"></div>
@@ -627,21 +636,21 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <p class="muted" id="alim-note"></p>
 </section>
 
-<section class="plan"><h2>Le fasi</h2><div class="phase" id="fasi"></div></section>
+<section class="plan" data-tab="piano"><h2>Le fasi</h2><div class="phase" id="fasi"></div></section>
 
-<section class="plan"><h2>Tutte le settimane</h2>
+<section class="plan" data-tab="piano"><h2>Tutte le settimane</h2>
 <div class="scroll"><table class="click"><thead><tr><th>Sett.</th><th>Dal</th><th>Fase</th><th>Tipo</th><th>Ore bici</th><th>Lungo km</th><th>TSS piano</th><th>Obiettivo</th><th>Fatto</th><th>Aderenza %</th></tr></thead><tbody id="t-sett"></tbody></table></div>
 </section>
 
-<section class="plan"><h2>Zone di potenza</h2>
+<section class="plan" data-tab="dati"><h2>Zone di potenza</h2>
 <div class="scroll"><table><thead><tr><th>Zona</th><th>% FTP</th><th>Watt fuori</th><th>Watt rulli</th><th>FC (stima)</th><th>Quando</th></tr></thead><tbody id="t-zone"></tbody></table></div>
 </section>
 
-<section id="sez-forza" class="plan"><h2>Forza</h2>
+<section id="sez-forza" class="plan" data-tab="piano"><h2>Forza</h2>
 <div class="scroll"><table><thead><tr><th>Blocco</th><th>Seduta</th><th>Esercizi</th><th>Quando</th></tr></thead><tbody id="t-forza"></tbody></table></div>
 </section>
 
-<details><summary>Regole del piano: priorità, sonno, alimentazione</summary><ul>
+<details data-tab="piano"><summary>Regole del piano: priorità, sonno, alimentazione</summary><ul>
 <li>Almeno un giorno di riposo completo a settimana (di base il lunedì). Se hai dormito meno di 5 ore, la seduta di qualità diventa 45 minuti di Z2 e non si recupera dopo.</li>
 <li>Le sedute si distribuiscono sui giorni che indichi: il lungo va nel giorno con più ore, poi le due sedute di qualità (di base martedì e giovedì), la forza, e i Z2 nei giorni che restano. Con pochi giorni, saltano prima i Z2 e poi la forza.</li>
 <li>Alimentazione nei lunghi oltre 2 ore: 60 g/h di carboidrati all’inizio del Build, 80 g/h dal Build 2, 90 g/h nella prova generale e in gara.</li>
@@ -649,7 +658,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <li>In gara: salite al 75–80% dell’FTP fuori, niente sopra soglia nella prima ora, mangia ogni 20 minuti.</li>
 </ul></details>
 
-<section class="card" id="backup">
+<section class="card" id="backup" data-tab="dati">
 <h2>I tuoi dati</h2>
 <p class="muted">Impostazioni e registro restano salvati in questo browser, su questo dispositivo. Per spostarli su un altro dispositivo, o per non perderli se svuoti i dati del browser, esporta un file di backup e importalo dove ti serve.</p>
 <div class="form" style="margin-top:10px">
@@ -659,7 +668,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <p class="muted" id="store-msg" hidden></p>
 </section>
 
-<section class="card plan" id="export-pdf">
+<section class="card plan" id="export-pdf" data-tab="settimana">
 <h2>Esporta in PDF</h2>
 <p class="muted">Settimana selezionata: <b id="pdf-wk">—</b>. Scegli i giorni e cosa includere. Si apre la finestra di stampa: scegli “Salva come PDF” (su iPhone: Condividi › Salva su File).</p>
 <div class="lbl" style="font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px">Giorni</div>
@@ -768,7 +777,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.55 · 01/12/2026';
+const APP_VER = '1.56 · 02/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -1366,7 +1375,7 @@ function renderChart() {
     if (i % step === 0) { const t = sv('text', {x: x(i) + w / 2, y: H - 8, 'text-anchor': 'middle'}, svg); t.textContent = 'S' + (i + 1); }
     if (r.tss_target < r.tss_piano) sv('rect', {x: x(i), y: y(r.tss_piano), width: w, height: y(r.tss_target) - y(r.tss_piano), fill: 'none', stroke: 'var(--muted)', 'stroke-dasharray': '3 2'}, svg);
     const b = sv('rect', {x: x(i), y: y(r.tss_target), width: w, height: Math.max(0, y(0) - y(r.tss_target)), rx: Math.min(6, w / 3), fill: col(r.fase), opacity: r.id === sel ? 1 : 0.62, stroke: r.id === sel ? 'var(--fg)' : 'none', 'stroke-width': 2, style: 'cursor:pointer'}, svg);
-    b.addEventListener('click', () => select(r.id));
+    b.addEventListener('click', () => { select(r.id); setTab('settimana'); });
     b.addEventListener('mousemove', (ev) => {
       tip.replaceChildren();
       const line = (s, bold) => { const d = document.createElement(bold ? 'b' : 'div'); d.textContent = s; if (bold) d.style.display = 'block'; tip.appendChild(d); };
@@ -1996,7 +2005,7 @@ function renderTables() {
   S.rows.forEach((r) => {
     const tr = document.createElement('tr'); if (r.id === sel) tr.className = 'sel';
     [r.n, ddmm(r.inizio), r.fase, r.tipo, num(r.ore_bici, 2), r.lungo_km || '—', r.tss_piano, r.tss_target, r.tss_reale ?? '—', r.aderenza ?? '—'].forEach((v, j) => { const td = document.createElement('td'); td.textContent = v; if (j === 2) td.style.borderLeft = `4px solid ${col(r.fase)}`; tr.appendChild(td); });
-    tr.addEventListener('click', () => select(r.id)); tb.appendChild(tr);
+    tr.addEventListener('click', () => { select(r.id); setTab('settimana'); }); tb.appendChild(tr);
   });
   const tz = $('t-zone'); tz.replaceChildren();
   const wv = (pc, x) => Math.round(x * pc / 100);
@@ -2018,9 +2027,19 @@ function renderTables() {
   const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'dot'; s.appendChild(i); s.appendChild(document.createTextNode('Fatto')); lg.appendChild(s);
 }
 
+let curTab = 'oggi';
+function setTab(t, keep) {
+  curTab = t; const on = !!S.configured; document.body.classList.toggle('tabs', on); $('tabbar').hidden = !on;
+  ['oggi', 'settimana', 'piano', 'gare', 'dati'].forEach((x) => document.body.classList.toggle('t-' + x, on && t === x));
+  document.querySelectorAll('[data-tab]').forEach((e) => e.classList.toggle('tab-off', on && !e.dataset.tab.split(' ').includes(t)));
+  document.querySelectorAll('#tabbar button').forEach((b) => { const a = b.dataset.t === t; b.classList.toggle('on', a); if (a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (on && t === 'oggi') { if (S.cur && sel !== S.cur.id) { alimDay = null; select(S.cur.id); } oggiMsg(); }
+  if (!keep) window.scrollTo({top: 0, behavior: 'auto'});
+}
+function oggiMsg() { const m = $('oggi-none'); if (!m || !S.rows || !S.rows.length) return; const o = oggiMs(), a = Date.parse(S.rows[0].inizio), z = Date.parse(S.rows[S.rows.length - 1].inizio) + 7 * DAY; const has = !!document.querySelector('#settimana .day.today'); m.hidden = has; if (!has) m.textContent = o < a ? `Il piano parte il ${it(S.rows[0].inizio)}: trovi la prima settimana in “Settimana”.` : o >= z ? 'Il piano è finito: in “I miei dati” puoi crearne uno nuovo.' : 'Oggi non c’è niente in programma.'; }
 let setupOpen = false;
 function setupUi() { const c = !!S.configured, bar = $('setupbar'), box = $('setup'), bt = $('sb-tog'); if (!bar) return; bar.hidden = !c; box.hidden = c && !setupOpen; bt.textContent = setupOpen ? 'Chiudi i dati' : 'Modifica i dati'; bt.setAttribute('aria-expanded', String(!box.hidden)); if (c && S.p) { const p = S.p; $('sb-s').textContent = (p.modalita === 'evento' ? `${p.nome_evento} · ${p.data_evento_txt}` : `Obiettivo: ${p.obiettivo_txt}`) + ` · FTP ${S.ftp.ftp_out}/${S.ftp.ftp_in} W` + (p.forza ? ' · con forza' : ''); } }
-function render() { compute(); if (typeof creaLbl === 'function') creaLbl(); document.querySelectorAll('.plan').forEach((e) => { if (!S.configured) e.hidden = true; else if (!e.classList.contains('h-ev') && !e.classList.contains('h-gen') && e.id !== 'sez-forza') e.hidden = false; }); $('welcome').hidden = S.configured; setupUi(); if (!S.configured) return; renderHeader(); renderChart(); renderWeek(); renderTables(); renderGara(); renderEventi(); }
+function render() { compute(); if (typeof creaLbl === 'function') creaLbl(); document.querySelectorAll('.plan').forEach((e) => { if (!S.configured) e.hidden = true; else if (!e.classList.contains('h-ev') && !e.classList.contains('h-gen') && e.id !== 'sez-forza') e.hidden = false; }); $('welcome').hidden = S.configured; setupUi(); if (!S.configured) { setTab(curTab, true); return; } renderHeader(); renderChart(); renderWeek(); renderTables(); renderGara(); renderEventi(); setTab(curTab, true); }
 function select(id) { sel = id; renderChart(); renderWeek(); renderTables(); fillLog(); $('ok-log').hidden = true; }
 
 function flag(id, ok) {
@@ -2085,13 +2104,13 @@ function saveAll(okId, over) {
     if (errs.some(([id]) => id === 'og-mar')) document.querySelectorAll('.hours select').forEach((e) => e.classList.add('err'));
     const txt = 'Non salvato. Mancano o non sono validi: ' + errs.map((x) => x[1]).join(', ') + '.';
     document.querySelectorAll('.msg-bad').forEach((m2) => { m2.textContent = txt; });
-    if (S.configured && !setupOpen) { setupOpen = true; setupUi(); } const first = $(errs[0][0]); if (first && first.scrollIntoView) { first.scrollIntoView({behavior: 'smooth', block: 'center'}); try { first.focus({preventScroll: true}); } catch (e) {} }
+    if (S.configured && curTab !== 'dati') setTab('dati', true); if (S.configured && !setupOpen) { setupOpen = true; setupUi(); } const first = $(errs[0][0]); if (first && first.scrollIntoView) { first.scrollIntoView({behavior: 'smooth', block: 'center'}); try { first.focus({preventScroll: true}); } catch (e) {} }
   }
   d.peso_data = (memory.imp && +memory.imp.peso === +d.peso && memory.imp.peso_data) ? memory.imp.peso_data : iso(oggiMs());
   const first0 = !S.configured;
   if (ok) { memory.imp = d; pendingGara = undefined; persist(); sel = null; render(); fillForms(); fillLog(); setDirty(false); }
   flag(okId, ok);
-  if (ok && first0 && $('settimana')) setTimeout(() => $('settimana').scrollIntoView({behavior: 'smooth', block: 'start'}), 150);
+  if (ok && first0) setTab('oggi');
 }
 let dirty = false;
 function creaLbl() { const t = S.configured ? 'Aggiorna il piano' : 'Crea il piano'; $('save-obj').textContent = t; }
@@ -2107,6 +2126,7 @@ document.addEventListener('change', (ev) => { const t = ev.target; if (t && t.cl
 $('mod-ev').addEventListener('click', () => setMode('evento'));
 $('mod-gen').addEventListener('click', () => setMode('generico'));
 $('gpx-btn').addEventListener('click', () => $('gpxfile').click());
+document.querySelectorAll('#tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.t)));
 $('ev-add').addEventListener('click', () => { if (S.configured) evForm(); });
 $('gpxfile').addEventListener('change', (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return; const m = $('gpx-msg');
   if (!/\.gpx$/i.test(f.name)) { m.textContent = 'Serve un file .gpx.'; m.classList.remove('okg'); return; }
@@ -2468,7 +2488,7 @@ function fbkCheck() {
   if (!w || memory.reg[S.p.inizio_piano + '_' + w.id]) { box.hidden = true; return; }
   fbkW = w; $('fbk-t').textContent = `Com’è andata la settimana ${w.n} (dal ${it(w.inizio)})?`; box.hidden = false;
 }
-$('fbk-go').addEventListener('click', () => { if (!fbkW) return; select(fbkW.id); const h = $('log-h'); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => { try { $('l-ore').focus({preventScroll: true}); } catch (e) {} }, 500); });
+$('fbk-go').addEventListener('click', () => { if (!fbkW) return; setTab('settimana'); select(fbkW.id); const h = $('log-h'); if (h) h.scrollIntoView({behavior: 'smooth', block: 'start'}); setTimeout(() => { try { $('l-ore').focus({preventScroll: true}); } catch (e) {} }, 500); });
 $('fbk-no').addEventListener('click', () => { fbkLater = true; $('fbk').hidden = true; });
 { const _r4 = render; render = function () { const x = _r4.apply(this, arguments); fbkCheck(); return x; }; fbkCheck(); }
 const APP_URL = 'https://michelesgobba.github.io/wattplan/';
