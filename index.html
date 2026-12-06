@@ -428,6 +428,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 @media (prefers-reduced-motion:no-preference){.pb-t i{transition:width .7s cubic-bezier(.2,.8,.2,1)}}
 .setupbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.setupbar .sb-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 180px}.setupbar .sb-t .muted{font-size:13px}.setupbar .btn{flex:0 0 auto}
 @media (prefers-reduced-motion:no-preference){#setup.opening{animation:wpSetup .28s ease-out}@keyframes wpSetup{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
+.logauto{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}.logauto p{margin:0;font-size:14px}.logauto .btn{margin-top:8px}
 .news li.isnew{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
 .news .newtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
 </style>
@@ -436,7 +437,7 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <div class="tk">
 <header class="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.56 · 02/12/2026)</p>
+<p class="ver" id="ver">(versione 1.57 · 06/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -610,9 +611,10 @@ section > h2::before{box-shadow:0 2px 8px rgba(22,163,74,.5)}
 <li>Ogni passo ha anche la cadenza da tenere, come secondo obiettivo e scritta nel nome del passo (es. «Salita in Z3 75-85 rpm»): se il tuo dispositivo non mostra il secondo obiettivo, la leggi comunque nel nome.</li>
 </ul></details>
 <h3 id="log-h">Com’è andata questa settimana</h3>
+<div class="logauto" id="log-auto" hidden><p id="log-auto-t"></p><button type="button" class="btn ghost small-link" id="log-auto-use" hidden>Usa questi valori</button></div>
 <button type="button" class="btn ghost" id="ics-btn" style="margin:0 0 10px">Promemoria nel calendario: ogni domenica alle 20</button>
 <div class="form">
-<label class="field"><span>Ore fatte</span><input id="l-ore" type="number" min="0" max="30" step="0.25"></label>
+<label class="field"><span>Ore fatte</span><input id="l-ore" type="number" min="0" max="30" step="any"></label>
 <label class="field"><span>TSS (se lo sai)</span><input id="l-tss" type="number" min="0" max="1500" step="1"></label>
 <label class="field"><span>Fatica media (RPE 1–10)</span><select id="l-rpe"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
 <label class="field wide"><span>Note</span><input id="l-note" type="text" maxlength="200"></label>
@@ -777,7 +779,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.56 · 02/12/2026';
+const APP_VER = '1.57 · 06/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -1301,10 +1303,27 @@ function fillForms() {
   $('ftpout').value = f.ftp_out; $('ftpin').value = f.ftp_in; $('ftp-recente').checked = !!(memory.imp && memory.imp.ftp_recente); $('ftp-data').value = (memory.imp && memory.imp.ftp_data) || ''; ftpDataUi(); $('eta').value = p.eta || ''; $('sesso').value = p.sesso || ''; $('altezza').value = p.altezza || ''; $('peso').value = p.peso || '';
   setMode(p.modalita); setForzaBtn(p.forza); setDisc(p.disciplina);
 }
+function weekAuto(w) {
+  const md = (memory.mod || {})[modKey(w)] || {}, done = md.done || {}, man = md.man || {}; let min = 0, tss = 0, n = 0, est = 0;
+  DOW.forEach((d) => {
+    const dn = done[d];
+    if (dn && dn.sp && dn.sp.min > 0) { const x = dn.sp, f = (dn.pl && dn.pl.ftp) || S.ftp.ftp_out; n++; min += x.min; let t = null;
+      if (x.tss) t = x.tss; else { const pw = x.np || x.wavg; if (pw && f) { t = x.min / 60 * Math.pow(pw / f, 2) * 100; est++; } else if (dn.pl && dn.pl.tss && dn.pl.min) { t = dn.pl.tss * x.min / dn.pl.min; est++; } else { t = x.min / 60 * 49; est++; } }
+      tss += t; return; }
+    const m = man[d];
+    if (m && (m.t === 'rulli' || m.t === 'fuori')) { const h = m.sp && m.sp.min ? m.sp.min / 60 : +m.h || 0; if (!(h > 0)) return; n++; min += h * 60; const t = manTSS(m, m.t === 'rulli' ? S.ftp.ftp_in : S.ftp.ftp_out); if (t) { tss += t; if (!(m.sp && m.sp.tss)) est++; } else { tss += h * 49; est++; } }
+  });
+  return n ? {n, ore: Math.round(min / 60 * 100) / 100, tss: Math.round(tss), est} : null;
+}
+function syncAutoLogs() { if (!S.configured || !S.rows) return; S.rows.forEach((w) => { const k = S.p.inizio_piano + '_' + w.id, r = memory.reg[k]; if (!r || !r.auto) return; const a = weekAuto(w); if (!a) return; r.ore = a.ore; r.tss = a.tss; }); }
 function fillLog() {
   if (!S.configured) return;
-  const r = memory.reg[logKey()] || {};
-  $('l-ore').value = r.ore ?? ''; $('l-tss').value = r.tss ?? ''; $('l-rpe').value = r.rpe ?? ''; $('l-note').value = r.note ?? '';
+  const r = memory.reg[logKey()], w = S.rows.find((x) => x.id === sel), a = w ? weekAuto(w) : null, x = r || {};
+  $('l-ore').value = x.ore ?? (a ? a.ore : ''); $('l-tss').value = x.tss ?? (a ? a.tss : ''); $('l-rpe').value = x.rpe ?? ''; $('l-note').value = x.note ?? '';
+  const box = $('log-auto'), use = $('log-auto-use'); box.hidden = !a; if (!a) return;
+  const diff = r && (+r.ore !== a.ore || +r.tss !== a.tss);
+  $('log-auto-t').textContent = `Dalle sessioni caricate (${a.n}): ${fmtH(a.ore)} in bici, TSS ${a.tss}` + (a.est ? ` (${a.est === a.n ? 'stimato' : a.est + ' stimat' + (a.est === 1 ? 'o' : 'i')} da watt o durata)` : '') + '.' + (!r ? ' Aggiungi la fatica e salva.' : r.auto ? ' Si aggiornano da soli quando carichi altre sessioni.' : diff ? ' Hai salvato valori diversi.' : '');
+  use.hidden = !diff;
 }
 
 function renderAtleta() {
@@ -1396,7 +1415,7 @@ function renderChart() {
 
 function modKey(r) { return S.p.inizio_piano + '_' + r.id; }
 function getMod(r) { memory.mod = memory.mod || {}; const k = modKey(r); memory.mod[k] = memory.mod[k] || {moves: [], skip: {}}; memory.mod[k].moves = memory.mod[k].moves || []; memory.mod[k].skip = memory.mod[k].skip || {}; memory.mod[k].alt = memory.mod[k].alt || {}; return memory.mod[k]; }
-function saveMod() { persist(); render(); }
+function saveMod() { syncAutoLogs(); persist(); render(); fillLog(); }
 function renderAct(d, r) {
   const box = $('act-' + d); if (!box) return; box.replaceChildren();
   const mkB = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost' + (cls ? ' ' + cls : ''); b.textContent = label; b.addEventListener('click', fn); box.appendChild(b); return b; };
@@ -2418,9 +2437,11 @@ $('pdf-none').addEventListener('click', () => document.querySelectorAll('#pdf-da
 $('pdf-train').addEventListener('click', () => { const r = row(); document.querySelectorAll('#pdf-days input').forEach((c) => { c.checked = !/^(Riposo|Saltato)/.test(r.days[c.value]); }); });
 $('forza-si').addEventListener('click', () => { if (!S.configured) { pendingForza = true; setForzaBtn(true); return; } saveAll('ok-forza', {forza: true}); });
 $('forza-no').addEventListener('click', () => { if (!S.configured) { pendingForza = false; setForzaBtn(false); return; } saveAll('ok-forza', {forza: false}); });
+$('log-auto-use').addEventListener('click', () => { const w = S.rows.find((x) => x.id === sel), a = w ? weekAuto(w) : null; if (!a) return; $('l-ore').value = a.ore; $('l-tss').value = a.tss; $('save-log').click(); });
 $('save-log').addEventListener('click', () => {
   const o = $('l-ore').value, t = $('l-tss').value, r = $('l-rpe').value;
-  memory.reg[logKey()] = {ore: o === '' ? null : +o, tss: t === '' ? null : +t, rpe: r === '' ? null : +r, note: $('l-note').value.slice(0, 200)};
+  const wA = S.rows.find((x) => x.id === sel), a = wA ? weekAuto(wA) : null;
+  memory.reg[logKey()] = {ore: o === '' ? null : +o, tss: t === '' ? null : +t, rpe: r === '' ? null : +r, note: $('l-note').value.slice(0, 200), auto: !!a && +o === a.ore && +t === a.tss};
   persist(); render(); flag('ok-log', true);
 });
 document.querySelectorAll('.zwo').forEach((b) => b.addEventListener('click', () => { const z = ZWO[b.dataset.d]; if (z) download(z.file, toZwo(z.steps, z.name, z.desc)); }));
@@ -2639,6 +2660,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.57", "06/12", "Com’è andata la settimana: ore e TSS si compilano da soli dalle sessioni caricate (sedute fatte con i dati o il .fit e allenamenti tuoi) e si aggiornano quando ne carichi altre. Se li correggi a mano restano i tuoi."],
   ["1.55", "01/12", "Gare intermedie B e C in tutti e due i tipi di piano: la settimana si adatta da sola (scarico prima e recupero dopo per le B, al posto del lungo per le C), con avvisi se sono troppo vicine. Con il .gpx anche loro hanno il piano di gara."],
   ["1.54", "01/12", "Con il .gpx della gara, nelle settimane di carico delle fasi Build 2 e Specifico il giovedì diventa un blocco sempre più lungo sulla salita principale, e i lunghi a ritmo gara usano i watt del piano di gara."],
   ["1.53", "01/12", "Piano di gara dal .gpx del percorso: tempo stimato, watt per ogni salita e quando mangiare e bere, ora per ora. Distanza e dislivello si compilano da soli."],
