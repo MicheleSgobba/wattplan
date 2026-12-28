@@ -508,13 +508,14 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 .meal-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.meal-h b{font-size:16px}.meal-h span{font-size:12.5px;color:var(--muted)}
 .meal ul{margin:8px 0 6px;padding-left:18px}.meal li{margin:3px 0;font-size:14.5px}.meal-m{display:flex;gap:14px;font-size:12px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .alim-disc{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.meal-f{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.meal-alt{padding:5px 10px!important;font-size:12.5px!important;min-height:0!important;gap:6px;display:inline-flex;align-items:center}.meal-alt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.meal-alt small{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}.meal-m span{white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="tk">
 <header class="hero" id="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.64 · 28/12/2026)</p>
+<p class="ver" id="ver">(versione 1.65 · 28/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -858,7 +859,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.64 · 28/12/2026';
+const APP_VER = '1.65 · 28/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -2030,22 +2031,56 @@ const FOOD = {
   succo: ['bicchiere di succo di frutta (200 ml)', 22, 0.5, 'n'], verdura: ['verdura a piacere con un cucchiaio d’olio', 5, 2, 'f'],
   malto: ['borracce da 500 ml con 40 g di maltodestrine', 40, 0, 'n'], gel: ['gel energetici', 25, 0, 'n'], barretta: ['barrette', 40, 3, 'n']
 };
-const PROT_ROT = ['pollo', 'pesce', 'legumi', 'uova', 'pollo', 'pesce', 'legumi'];
-const PROT_SERA = ['pesce', 'uova', 'pollo', 'pesce', 'legumi', 'uova', 'pollo'];
-function foodPlan(key, C, P, di) {
-  const items = []; let c = 0, pr = 0;
+const PROTS = ['pollo', 'pesce', 'legumi', 'uova'];
+const ALT_KEY = 'wattplan-cibo-alt';
+function altGet() { try { return JSON.parse(localStorage.getItem(ALT_KEY) || '{}'); } catch (e) { return {}; } }
+function altSet(k, v) { const o = altGet(); o[k] = v; const ks = Object.keys(o); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach((x) => delete o[x]); try { localStorage.setItem(ALT_KEY, JSON.stringify(o)); } catch (e) {} }
+const ALT_N = {col: 3, colH: 3, spu: 3, mer: 3, pra: 4, praL: 4, cen: 4, pre: 3, post: 3, dur: 3};
+function foodPlan(key, C, P, di, v) {
+  v = v || 0; const items = []; let c = 0, pr = 0;
   const add = (k, q) => { if (!(q > 0)) return; const f = FOOD[k]; items.push([k, q]); c += f[1] * q; pr += f[2] * q; };
   const fitN = (k, target, lo, hi) => { const f = FOOD[k]; return Math.max(lo, Math.min(hi, Math.round(target / f[1]))); };
   const fitG = (k, target, lo, hi, step, useP) => { const f = FOOD[k]; const per = useP ? f[2] : f[1]; return Math.max(lo, Math.min(hi, Math.round(target / per / step) * step)); };
-  if (key === 'col') { add('latte', 200); add('frutto', 1); const n = fitN('fb', (C - c) * 0.7, 2, 8); add('fb', n); add('marm', Math.max(1, Math.min(4, Math.round((C - c) / 6)))); if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); }
-  else if (key === 'colH') { add('latte', 250); add('banana', 1); add('miele', 2); add('avena', fitG('avena', C - c, 40, 120, 10)); if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); }
-  else if (key === 'spu') { const n = Math.max(1, Math.min(2, Math.round(C / 18))); add('frutto', n); add('secca', P > 4 ? 30 : 20); }
-  else if (key === 'mer') { add('greco', fitG('greco', P, 100, 250, 50, true)); add('frutto', 1); if (C - c > 15) add('pane', fitG('pane', C - c, 30, 80, 10)); }
-  else if (key === 'pra' || key === 'praL') { const pk = PROT_ROT[di]; add('verdura', 1); if (pk === 'legumi') add('legumi', fitG('legumi', P * 0.7, 100, 250, 50, true)); else if (pk === 'uova') add('uova', Math.max(2, Math.min(3, Math.round(P * 0.7 / 6.5)))); else add(pk, fitG(pk, P - pr, 100, 200, 10, true)); add('pane', key === 'pra' ? 0 : 0); add(key === 'pra' ? 'pasta' : 'riso', fitG(key === 'pra' ? 'pasta' : 'riso', C - c, 50, 150, 10)); }
-  else if (key === 'cen') { const pk = PROT_SERA[di]; add('verdura', 1); if (pk === 'legumi') add('legumi', fitG('legumi', P * 0.7, 100, 250, 50, true)); else if (pk === 'uova') add('uova', Math.max(2, Math.min(3, Math.round(P * 0.7 / 6.5)))); else add(pk, fitG(pk, P - pr, 100, 220, 10, true)); const rest = C - c; if (rest > 70) { add('patate', 200); add('pane', fitG('pane', C - c, 30, 120, 10)); } else add('patate', fitG('patate', rest, 150, 400, 50)); }
-  else if (key === 'pre') { if (C >= 40) { add('banana', 1); add('pane', fitG('pane', C - c - 8, 30, 80, 10)); add('miele', 1); } else add('banana', Math.max(1, Math.round(C / 25))); }
-  else if (key === 'post') { if (P > 20) { add('pane', fitG('pane', C * 0.6, 50, 120, 10)); add('bresaola', fitG('bresaola', P - pr, 50, 100, 10, true)); add('succo', 1); } else { add('latte', 250); add('cereali', fitG('cereali', C - 12, 30, 80, 10)); } }
-  else if (key === 'dur') { let left = C; const m = Math.max(0, Math.min(4, Math.floor(left * 0.5 / 40))); add('malto', m); left -= m * 40; const b = Math.max(0, Math.min(4, Math.floor(left * 0.6 / 40))); add('barretta', b); left -= b * 40; const g = Math.max(0, Math.round(left / 25)); add('gel', g); if (!items.length) add('banana', 1); }
+  const prot = (pk, target, hi) => { if (pk === 'legumi') add('legumi', fitG('legumi', target, 100, 250, 50, true)); else if (pk === 'uova') add('uova', Math.max(2, Math.min(3, Math.round(target / 6.5)))); else add(pk, fitG(pk, target, 100, hi || 200, 10, true)); };
+  const greco = () => { if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); };
+  if (key === 'col') {
+    if (v === 0) { add('latte', 200); add('frutto', 1); add('fb', fitN('fb', (C - c) * 0.7, 2, 8)); add('marm', Math.max(1, Math.min(4, Math.round((C - c) / 6)))); greco(); }
+    else if (v === 1) { add('latte', 250); add('banana', 1); add('miele', 1); add('avena', fitG('avena', C - c, 30, 100, 10)); greco(); }
+    else { add('yog', 1); add('frutto', 1); add('marm', 2); add('pane', fitG('pane', C - c, 40, 120, 10)); greco(); }
+  } else if (key === 'colH') {
+    if (v === 0) { add('latte', 250); add('banana', 1); add('miele', 2); add('avena', fitG('avena', C - c, 40, 120, 10)); greco(); }
+    else if (v === 1) { add('latte', 250); add('banana', 1); add('miele', 3); add('pane', fitG('pane', C - c, 50, 150, 10)); greco(); }
+    else { add('yog', 1); add('banana', 1); add('marm', 3); add('fb', fitN('fb', C - c, 3, 10)); greco(); }
+  } else if (key === 'spu') {
+    if (v === 0) { add('frutto', Math.max(1, Math.min(2, Math.round(C / 18)))); add('secca', P > 4 ? 30 : 20); }
+    else if (v === 1) { add('yog', 1); add('frutto', Math.max(1, Math.min(2, Math.round((C - 6) / 18)))); }
+    else { add('ricotta', 50); add('pane', fitG('pane', C, 30, 60, 10)); }
+  } else if (key === 'mer') {
+    if (v === 0) { add('greco', fitG('greco', P, 100, 250, 50, true)); add('frutto', 1); if (C - c > 15) add('pane', fitG('pane', C - c, 30, 80, 10)); }
+    else if (v === 1) { add('ricotta', fitG('ricotta', P, 50, 150, 50, true)); add('pane', fitG('pane', C - 18, 30, 80, 10)); add('frutto', 1); }
+    else { add('latte', 250); add('cereali', fitG('cereali', C - c, 20, 60, 10)); }
+  } else if (key === 'pra' || key === 'praL' || key === 'cen') {
+    const base = key === 'cen' ? (di + 2) % 4 : di % 4; const pk = PROTS[(base + v) % 4]; add('verdura', 1); prot(pk, P - pr, key === 'cen' ? 220 : 200);
+    const carbs = key === 'cen' ? ['patate', 'riso', 'pane', 'pasta'] : key === 'pra' ? ['pasta', 'riso', 'pane', 'patate'] : ['riso', 'pasta', 'patate', 'pane'];
+    const ck = carbs[v % 4], rest = C - c;
+    if (ck === 'patate') { if (rest > 70) { add('patate', 200); add('pane', fitG('pane', C - c, 30, 120, 10)); } else add('patate', fitG('patate', rest, 150, 400, 50)); }
+    else if (ck === 'pane') add('pane', fitG('pane', rest, 50, 200, 10));
+    else add(ck, fitG(ck, rest, 50, 150, 10));
+  } else if (key === 'pre') {
+    if (v === 0) { if (C >= 40) { add('banana', 1); add('pane', fitG('pane', C - c - 8, 30, 80, 10)); add('miele', 1); } else add('banana', Math.max(1, Math.round(C / 25))); }
+    else if (v === 1) { add('barretta', 1); if (C - 40 > 15) add('banana', 1); }
+    else { add('fb', fitN('fb', C * 0.6, 2, 6)); add('marm', Math.max(1, Math.round((C - c) / 6))); }
+  } else if (key === 'post') {
+    if (v === 0) { if (P > 20) { add('pane', fitG('pane', C * 0.6, 50, 120, 10)); add('bresaola', fitG('bresaola', P - pr, 50, 100, 10, true)); add('succo', 1); } else { add('latte', 250); add('cereali', fitG('cereali', C - 12, 30, 80, 10)); } }
+    else if (v === 1) { add('latte', 300); add('cereali', fitG('cereali', C - 15, 30, 90, 10)); if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); }
+    else { add('greco', fitG('greco', P, 150, 300, 50, true)); add('banana', 1); add('miele', 2); if (C - c > 20) add('fb', fitN('fb', C - c, 2, 6)); }
+  } else if (key === 'dur') {
+    let left = C;
+    if (v === 0) { const m = Math.max(0, Math.min(4, Math.floor(left * 0.5 / 40))); add('malto', m); left -= m * 40; const b = Math.max(0, Math.min(4, Math.floor(left * 0.6 / 40))); add('barretta', b); left -= b * 40; add('gel', Math.max(0, Math.round(left / 25))); }
+    else if (v === 1) { const m = Math.max(1, Math.min(5, Math.floor(left * 0.6 / 40))); add('malto', m); left -= m * 40; add('banana', Math.max(0, Math.round(left / 25))); }
+    else { const b = Math.max(0, Math.min(5, Math.floor(left * 0.6 / 40))); add('barretta', b); left -= b * 40; add('gel', Math.max(0, Math.round(left / 25))); }
+    if (!items.length) add('banana', 1);
+  } else { add('frutto', 1); }
   return {items, c: Math.round(c), p: Math.round(pr)};
 }
 const MEAL_KEY = (txt, ex) => Object.keys(ex).find((k) => ex[k] === txt);
@@ -2053,9 +2088,10 @@ function itemText(k, q) { const f = FOOD[k]; if (f[3] === 'f') return f[0]; if (
 function renderMeals(meals, ex, kg, kind, NOMI, hDay) {
   const box = $('alim-cards'), tot = $('alim-tot'); if (!box) return; box.replaceChildren(); const di = DOW.indexOf(alimDay);
   let tc = 0, tp = 0;
-  meals.forEach(([nome, quando, txt, C, P]) => { const key = MEAL_KEY(txt, ex) || (nome === 'Durante' ? 'dur' : 'spu'); const fp = foodPlan(key, C, P, di); tc += fp.c; tp += fp.p;
+  meals.forEach(([nome, quando, txt, C, P]) => { const key = MEAL_KEY(txt, ex) || (nome === 'Durante' ? 'dur' : 'spu'); const ak = `${sel}_${alimDay}_${nome}`; const vv = (altGet()[ak] || 0) % (ALT_N[key] || 1); const fp = foodPlan(key, C, P, di, vv); tc += fp.c; tp += fp.p;
     const card = document.createElement('div'); card.className = 'meal' + (nome === 'Durante' ? ' meal-dur' : /Pre|Post/.test(nome) ? ' meal-bike' : '');
-    card.innerHTML = `<div class="meal-h"><b>${nome}</b><span>${quando}</span></div><ul>${fp.items.map(([k, q]) => `<li>${itemText(k, q)}</li>`).join('')}</ul><div class="meal-m"><span>${fp.c} g carboidrati</span>${fp.p ? `<span>${fp.p} g proteine</span>` : ''}</div>`;
+    card.innerHTML = `<div class="meal-h"><b>${nome}</b><span>${quando}</span></div><ul>${fp.items.map(([k, q]) => `<li>${itemText(k, q)}</li>`).join('')}</ul><div class="meal-f"><div class="meal-m"><span>${fp.c} g carboidrati</span>${fp.p ? `<span>${fp.p} g proteine</span>` : ''}</div>${(ALT_N[key] || 1) > 1 ? `<button type="button" class="btn ghost meal-alt" aria-label="Un'altra proposta per ${nome}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Cambia<small>${vv + 1}/${ALT_N[key]}</small></button>` : ''}</div>`;
+    const ab = card.querySelector('.meal-alt'); if (ab) ab.addEventListener('click', () => { altSet(ak, (vv + 1) % ALT_N[key]); renderAlim(S.rows.find((x) => x.id === sel)); });
     box.appendChild(card); });
   tot.innerHTML = `<div><b>${tc}</b><span>g carboidrati</span></div><div><b>${tp}</b><span>g proteine</span></div><div><b>${num(kg * 0.033 + (hDay || 0) * 0.6, 1)}</b><span>litri d’acqua</span></div>`;
 }
@@ -2823,6 +2859,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.65", "28/12", "Cibo: ogni pasto ha il pulsante “Cambia” per avere un’alternativa con le stesse quantità di carboidrati (pasta, riso, pane o patate con pesce, pollo, legumi o uova). La scelta resta salvata per quel giorno."],
   ["1.63", "28/12", "Cibo più chiaro: per ogni pasto l’elenco di cosa mangiare con le quantità (es. 130 g di pasta, 150 g di pesce, 2 gel), i totali del giorno in alto e, nel lungo, quante borracce, barrette e gel portare."],
   ["1.58", "07/12", "Riepilogo della settimana in “Oggi” da lunedì a mercoledì: sedute fatte, punteggio medio, TSS e ore rispetto al previsto, e cosa ti aspetta nella settimana nuova. L’alimentazione ha una sezione sua, “Cibo”, nella barra in basso."],
   ["1.57", "06/12", "Com’è andata la settimana: ore e TSS si compilano da soli dalle sessioni caricate (sedute fatte con i dati o il .fit e allenamenti tuoi) e si aggiornano quando ne carichi altre. Se li correggi a mano restano i tuoi."],
