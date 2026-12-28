@@ -503,13 +503,17 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 .hero{min-height:150px;background:radial-gradient(90% 120% at 100% 0%,rgba(217,70,239,.28),transparent 60%),radial-gradient(80% 120% at 0% 100%,rgba(34,211,238,.22),transparent 60%),linear-gradient(135deg,#0a5a30 0%,#0b3d2a 55%,#0b1a1f 100%)!important;border:1px solid rgba(34,211,238,.28);box-shadow:0 18px 40px -20px rgba(34,211,238,.45)!important}
 .hero::before,.hero::after{display:none!important}
 .test-alert{background:rgba(8,14,20,.72)!important;color:#a5f3fc!important;border:1px solid rgba(34,211,238,.45)!important;box-shadow:0 0 14px -4px rgba(34,211,238,.5)!important;text-shadow:none!important;backdrop-filter:blur(6px)}
+.alim-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}.alim-tot div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.alim-tot b{display:block;font:800 24px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--accent)}.alim-tot span{font-size:11.5px;color:var(--muted)}
+.meals{display:flex;flex-direction:column;gap:10px}.meal{background:var(--panel2);border:1px solid var(--line);border-left:4px solid #16a34a;border-radius:14px;padding:12px 14px}.meal-bike{border-left-color:#22d3ee}.meal-dur{border-left-color:#f2600f}
+.meal-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.meal-h b{font-size:16px}.meal-h span{font-size:12.5px;color:var(--muted)}
+.meal ul{margin:8px 0 6px;padding-left:18px}.meal li{margin:3px 0;font-size:14.5px}.meal-m{display:flex;gap:14px;font-size:12px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 </style>
 </head>
 <body>
 <div class="tk">
 <header class="hero" id="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.62 · 27/12/2026)</p>
+<p class="ver" id="ver">(versione 1.63 · 28/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -707,7 +711,7 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 <p class="adv"><b>Sono solo consigli indicativi</b>, calcolati su peso e tipo di allenamento con le linee guida generali per gli sport di resistenza. Non sostituiscono un nutrizionista o un medico: adattali a fame, gusti, allergie, intolleranze ed esigenze di salute.</p>
 <div class="seg seg7" id="alim-days" role="group" aria-label="Giorno"></div>
 <p id="alim-sum"></p>
-<div class="scroll"><table class="alim-t"><thead><tr><th>Pasto</th><th>Quando</th><th>Esempio</th><th>Carboidrati</th><th>Proteine</th></tr></thead><tbody id="alim-body"></tbody></table></div>
+<div class="alim-tot" id="alim-tot"></div><div class="meals" id="alim-cards"></div><div hidden><table><tbody id="alim-body"></tbody></table></div>
 <p class="muted" id="alim-note"></p>
 </section>
 
@@ -852,7 +856,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.62 · 27/12/2026';
+const APP_VER = '1.63 · 28/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -2011,6 +2015,48 @@ function alimData(r, dd) {
   const totC = meals.reduce((x, m) => x + m[3], 0), totP = meals.reduce((x, m) => x + m[4], 0);
   return {kind, nome: NOMI[kind], meals, totC, totP, kg};
 }
+
+/* ---- Cibo: pasti concreti con porzioni ---- */
+const FOOD = {
+  fb: ['fette biscottate', 8, 1, 'n'], marm: ['cucchiaini di marmellata', 6, 0, 'n'], miele: ['cucchiaini di miele', 8, 0, 'n'],
+  pane: ['g di pane', 0.5, 0.09, 'g'], latte: ['ml di latte parzialmente scremato', 0.05, 0.033, 'g'], yog: ['vasetto di yogurt bianco (125 g)', 6, 5, 'n'],
+  greco: ['g di yogurt greco 0%', 0.04, 0.1, 'g'], banana: ['banana', 25, 1, 'n'], frutto: ['frutto (mela, pera, arancia)', 18, 0.5, 'n'],
+  avena: ['g di fiocchi d’avena', 0.6, 0.13, 'g'], secca: ['g di frutta secca', 0.15, 0.2, 'g'], cereali: ['g di cereali da colazione', 0.75, 0.08, 'g'],
+  pasta: ['g di pasta (peso crudo)', 0.71, 0.13, 'g'], riso: ['g di riso (peso crudo)', 0.78, 0.07, 'g'], patate: ['g di patate', 0.17, 0.02, 'g'],
+  pollo: ['g di petto di pollo o tacchino', 0, 0.23, 'g'], pesce: ['g di pesce (merluzzo, salmone, tonno)', 0, 0.21, 'g'], uova: ['uova', 0.5, 6.5, 'n'],
+  legumi: ['g di legumi cotti (ceci, lenticchie, fagioli)', 0.2, 0.07, 'g'], bresaola: ['g di bresaola o prosciutto crudo', 0, 0.3, 'g'], ricotta: ['g di ricotta', 0.03, 0.09, 'g'],
+  succo: ['bicchiere di succo di frutta (200 ml)', 22, 0.5, 'n'], verdura: ['verdura a piacere con un cucchiaio d’olio', 5, 2, 'f'],
+  malto: ['borracce da 500 ml con 40 g di maltodestrine', 40, 0, 'n'], gel: ['gel energetici', 25, 0, 'n'], barretta: ['barrette', 40, 3, 'n']
+};
+const PROT_ROT = ['pollo', 'pesce', 'legumi', 'uova', 'pollo', 'pesce', 'legumi'];
+const PROT_SERA = ['pesce', 'uova', 'pollo', 'pesce', 'legumi', 'uova', 'pollo'];
+function foodPlan(key, C, P, di) {
+  const items = []; let c = 0, pr = 0;
+  const add = (k, q) => { if (!(q > 0)) return; const f = FOOD[k]; items.push([k, q]); c += f[1] * q; pr += f[2] * q; };
+  const fitN = (k, target, lo, hi) => { const f = FOOD[k]; return Math.max(lo, Math.min(hi, Math.round(target / f[1]))); };
+  const fitG = (k, target, lo, hi, step, useP) => { const f = FOOD[k]; const per = useP ? f[2] : f[1]; return Math.max(lo, Math.min(hi, Math.round(target / per / step) * step)); };
+  if (key === 'col') { add('latte', 200); add('frutto', 1); const n = fitN('fb', (C - c) * 0.7, 2, 8); add('fb', n); add('marm', Math.max(1, Math.min(4, Math.round((C - c) / 6)))); if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); }
+  else if (key === 'colH') { add('latte', 250); add('banana', 1); add('miele', 2); add('avena', fitG('avena', C - c, 40, 120, 10)); if (P - pr > 8) add('greco', fitG('greco', P - pr, 100, 200, 50, true)); }
+  else if (key === 'spu') { const n = Math.max(1, Math.min(2, Math.round(C / 18))); add('frutto', n); add('secca', P > 4 ? 30 : 20); }
+  else if (key === 'mer') { add('greco', fitG('greco', P, 100, 250, 50, true)); add('frutto', 1); if (C - c > 15) add('pane', fitG('pane', C - c, 30, 80, 10)); }
+  else if (key === 'pra' || key === 'praL') { const pk = PROT_ROT[di]; add('verdura', 1); if (pk === 'legumi') add('legumi', fitG('legumi', P * 0.7, 100, 250, 50, true)); else if (pk === 'uova') add('uova', Math.max(2, Math.min(3, Math.round(P * 0.7 / 6.5)))); else add(pk, fitG(pk, P - pr, 100, 200, 10, true)); add('pane', key === 'pra' ? 0 : 0); add(key === 'pra' ? 'pasta' : 'riso', fitG(key === 'pra' ? 'pasta' : 'riso', C - c, 50, 150, 10)); }
+  else if (key === 'cen') { const pk = PROT_SERA[di]; add('verdura', 1); if (pk === 'legumi') add('legumi', fitG('legumi', P * 0.7, 100, 250, 50, true)); else if (pk === 'uova') add('uova', Math.max(2, Math.min(3, Math.round(P * 0.7 / 6.5)))); else add(pk, fitG(pk, P - pr, 100, 220, 10, true)); const rest = C - c; if (rest > 70) { add('patate', 200); add('pane', fitG('pane', C - c, 30, 120, 10)); } else add('patate', fitG('patate', rest, 150, 400, 50)); }
+  else if (key === 'pre') { if (C >= 40) { add('banana', 1); add('pane', fitG('pane', C - c - 8, 30, 80, 10)); add('miele', 1); } else add('banana', Math.max(1, Math.round(C / 25))); }
+  else if (key === 'post') { if (P > 20) { add('pane', fitG('pane', C * 0.6, 50, 120, 10)); add('bresaola', fitG('bresaola', P - pr, 50, 100, 10, true)); add('succo', 1); } else { add('latte', 250); add('cereali', fitG('cereali', C - 12, 30, 80, 10)); } }
+  else if (key === 'dur') { let left = C; const m = Math.max(0, Math.min(4, Math.floor(left * 0.5 / 40))); add('malto', m); left -= m * 40; const b = Math.max(0, Math.min(4, Math.floor(left * 0.6 / 40))); add('barretta', b); left -= b * 40; const g = Math.max(0, Math.round(left / 25)); add('gel', g); if (!items.length) add('banana', 1); }
+  return {items, c: Math.round(c), p: Math.round(pr)};
+}
+const MEAL_KEY = (txt, ex) => Object.keys(ex).find((k) => ex[k] === txt);
+function itemText(k, q) { const f = FOOD[k]; if (f[3] === 'f') return f[0]; if (f[3] === 'g') return `${q} ${f[0]}`; const one = {banana: 'banana', frutto: 'frutto (mela, pera, arancia)', yog: 'vasetto di yogurt bianco (125 g)', succo: 'bicchiere di succo di frutta (200 ml)', fb: 'fetta biscottata', marm: 'cucchiaino di marmellata', miele: 'cucchiaino di miele', malto: 'borraccia da 500 ml con 40 g di maltodestrine', gel: 'gel energetico', barretta: 'barretta', uova: 'uovo'}; return q === 1 ? `1 ${one[k] || f[0]}` : `${q} ${k === 'banana' ? 'banane' : k === 'frutto' ? 'frutti (mela, pera, arancia)' : f[0]}`; }
+function renderMeals(meals, ex, kg, kind, NOMI, hDay) {
+  const box = $('alim-cards'), tot = $('alim-tot'); if (!box) return; box.replaceChildren(); const di = DOW.indexOf(alimDay);
+  let tc = 0, tp = 0;
+  meals.forEach(([nome, quando, txt, C, P]) => { const key = MEAL_KEY(txt, ex) || (nome === 'Durante' ? 'dur' : 'spu'); const fp = foodPlan(key, C, P, di); tc += fp.c; tp += fp.p;
+    const card = document.createElement('div'); card.className = 'meal' + (nome === 'Durante' ? ' meal-dur' : /Pre|Post/.test(nome) ? ' meal-bike' : '');
+    card.innerHTML = `<div class="meal-h"><b>${nome}</b><span>${quando}</span></div><ul>${fp.items.map(([k, q]) => `<li>${itemText(k, q)}</li>`).join('')}</ul><div class="meal-m"><span>${fp.c} g carboidrati</span>${fp.p ? `<span>${fp.p} g proteine</span>` : ''}</div>`;
+    box.appendChild(card); });
+  tot.innerHTML = `<div><b>${tc}</b><span>g carboidrati</span></div><div><b>${tp}</b><span>g proteine</span></div><div><b>${num(kg * 0.033 + (hDay || 0) * 0.6, 1)}</b><span>litri d’acqua</span></div>`;
+}
 function renderAlim(r) {
   const p = S.p; const bar = $('alim-days'); const body = $('alim-body'); body.replaceChildren();
   if (!alimDay || !DOW.includes(alimDay)) { const today = DOW[(new Date().getDay() + 6) % 7]; alimDay = (S.cur && S.cur.id === r.id) ? today : (DOW.find((x) => !/^Riposo/.test(r.days[x])) || 'lun'); }
@@ -2051,8 +2097,8 @@ function renderAlim(r) {
     if (kind === 'qualita' && hDay >= 1) meals.splice(4, 0, ['Durante', 'sui rulli', 'Borraccia con 30–60 g di carboidrati, utile se la seduta supera l’ora o sei stanco', 45, 0]);
   }
   meals.forEach((m) => { const tr = document.createElement('tr'); m.forEach((v, j) => { const td = document.createElement('td'); td.textContent = j >= 3 ? (v ? `${v} g` : '—') : v; if (j === 3) td.dataset.l = 'Carboidrati'; if (j === 4) td.dataset.l = 'Proteine'; tr.appendChild(td); }); body.appendChild(tr); });
-  const totC = meals.reduce((a, m) => a + m[3], 0), totP = meals.reduce((a, m) => a + m[4], 0);
-  $('alim-sum').textContent = `${GIORNI[alimDay]}: ${NOMI[kind]}. Totale indicativo: circa ${totC} g di carboidrati (${num(totC / kg, 1)} g/kg) e ${totP} g di proteine (${num(totP / kg, 1)} g/kg).`;
+  const totC = meals.reduce((a, m) => a + m[3], 0), totP = meals.reduce((a, m) => a + m[4], 0); renderMeals(meals, ex, kg, kind, NOMI, kind === 'lungo' ? r.lungo_h : hDay);
+  $('alim-sum').innerHTML = `<b>${GIORNI[alimDay]}: ${NOMI[kind]}.</b> ${kind === 'riposo' ? 'Giorno leggero: meno carboidrati, proteine come sempre.' : kind === 'lungo' || kind === 'gara' ? 'Giorno di carico: tanti carboidrati prima, durante e dopo.' : 'Carboidrati attorno alla seduta, il resto della giornata normale.'} Ecco cosa mangiare, con le quantità:`;
   $('alim-note').textContent = `Acqua: circa ${num(kg * 0.033, 1)} litri al giorno, più 500–750 ml per ogni ora di allenamento. Grassi buoni (olio extravergine, frutta secca, pesce) ogni giorno, in quantità moderate. I grammi sono di carboidrati e proteine contenuti nel cibo, non il peso dell’alimento.`;
 }
 function renderWeek() {
@@ -2775,6 +2821,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.63", "28/12", "Cibo più chiaro: per ogni pasto l’elenco di cosa mangiare con le quantità (es. 130 g di pasta, 150 g di pesce, 2 gel), i totali del giorno in alto e, nel lungo, quante borracce, barrette e gel portare."],
   ["1.58", "07/12", "Riepilogo della settimana in “Oggi” da lunedì a mercoledì: sedute fatte, punteggio medio, TSS e ore rispetto al previsto, e cosa ti aspetta nella settimana nuova. L’alimentazione ha una sezione sua, “Cibo”, nella barra in basso."],
   ["1.57", "06/12", "Com’è andata la settimana: ore e TSS si compilano da soli dalle sessioni caricate (sedute fatte con i dati o il .fit e allenamenti tuoi) e si aggiornano quando ne carichi altre. Se li correggi a mano restano i tuoi."],
   ["1.55", "01/12", "Gare intermedie B e C in tutti e due i tipi di piano: la settimana si adatta da sola (scarico prima e recupero dopo per le B, al posto del lungo per le C), con avvisi se sono troppo vicine. Con il .gpx anche loro hanno il piano di gara."],
