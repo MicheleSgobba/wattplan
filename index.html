@@ -509,13 +509,18 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 .meal ul{margin:8px 0 6px;padding-left:18px}.meal li{margin:3px 0;font-size:14.5px}.meal-m{display:flex;gap:14px;font-size:12px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 .alim-disc{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .meal-f{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.meal-alt{padding:5px 10px!important;font-size:12.5px!important;min-height:0!important;gap:6px;display:inline-flex;align-items:center}.meal-alt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.meal-alt small{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}.meal-m span{white-space:nowrap}
+#rydr-btn{margin-left:8px}.ry-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}.ry-list label{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer}.ry-list input{margin-top:3px;width:18px!important;height:18px;flex:0 0 18px;min-height:0!important;padding:0!important}.ry-list label span{flex:1}.ry-list small{display:block;color:var(--muted);font-size:12px}.ry-ftp{padding:10px 12px;border-radius:12px;font-size:13.5px;margin:6px 0}.ry-ftp.ok{background:color-mix(in srgb,#16a34a 12%,transparent);border:1px solid color-mix(in srgb,#16a34a 40%,transparent)}.ry-ftp.warn{background:color-mix(in srgb,#f59e0b 12%,transparent);border:1px solid color-mix(in srgb,#f59e0b 45%,transparent)}.ry-res a{color:var(--accent)}.ry-res li{margin:4px 0}
+.ai-card{border:1px solid rgba(34,211,238,.35)!important;background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(217,70,239,.06) 70%),var(--panel)!important}.ai-sub{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ai-chips button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.ai-chips button:hover{border-color:rgba(34,211,238,.6)}
+#ai-q{width:100%;resize:vertical;min-height:72px;font:inherit;font-size:15px;margin:0 0 10px}
+.ai-out{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.ai-out .ai-ses{font-size:17px;font-weight:700;margin:4px 0 6px}.ai-out .ai-why{font-size:14px;margin:0 0 10px}.ai-out .ai-meta{font:600 12px/1.3 ui-monospace,Menlo,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.ai-out .form{margin-top:6px}
 </style>
 </head>
 <body>
 <div class="tk">
 <header class="hero" id="hero"><button type="button" class="newsbtn" id="news-btn">Novità<span class="newsled" id="news-led" hidden></span></button>
 <h1>WattPlan</h1>
-<p class="ver" id="ver">(versione 1.65 · 28/12/2026)</p>
+<p class="ver" id="ver">(versione 1.66 · 30/12/2026)</p>
 <p class="sub">Piano di allenamento ciclismo</p>
 <div class="card goal" id="welcome" hidden><h2>Benvenuto</h2><p>Il piano è vuoto: compila <b>Programma e obiettivo</b>, scegli se fare <b>forza in palestra</b>, inserisci il tuo <b>FTP</b> (fuori e sui rulli) e premi <b>Crea il piano</b> in fondo ai dati. Il piano, le sedute in watt e i file per Zwift e MyWhoosh si creano da soli.</p><p class="muted">Se non conosci il tuo FTP, fai prima un test di 20 minuti a tutta e usa il 95% della media in watt.</p></div>
 <p class="plan">Settimana <b id="h-n">—</b> di <span id="h-tot">—</span> · <span id="h-fase">—</span>: <span id="h-focus">—</span></p>
@@ -672,7 +677,7 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 <div class="day" id="day-dom"><b>Domenica <span class="ddate" id="dd-dom"></span> <span id="dh-dom"></span></b><span id="d-dom">—</span><div class="pesobox" id="pz-dom" hidden></div><button type="button" class="btn ghost zwo" data-d="dom" hidden>Scarica .zwo</button><button type="button" class="btn ghost fitb" data-d="dom" hidden>Scarica .fit (Garmin, Karoo)</button><div class="act" id="act-dom"></div><details class="more"><summary>Dettagli</summary><div class="more-body" id="x-dom"></div></details></div>
 </div>
 <div class="daykey"><span><i style="background:linear-gradient(90deg,#ff5a1f,#ff9b3d)"></i>Qualità</span><span><i style="background:linear-gradient(90deg,#4f7cff,#00b8a9)"></i>Lungo</span><span><i style="background:#a259ff"></i>Forza</span><span><i style="background:#00b8a9"></i>Z2 e recupero</span><span><i style="background:var(--line)"></i>Riposo</span></div>
-<div class="tpw"><button type="button" class="btn" id="dl-all">⬇ Scarica gli allenamenti</button><button type="button" id="tp-week" hidden></button><span class="muted" id="tp-n"></span></div>
+<div class="tpw"><button type="button" class="btn" id="dl-all">⬇ Scarica gli allenamenti</button><button type="button" id="tp-week" hidden></button><button type="button" class="btn ghost" id="rydr-btn" hidden>Invia a RYDR</button><span class="muted" id="tp-n"></span></div>
 <details class="zwo-help"><summary>Come caricare i file (Zwift, Garmin, Karoo, TrainingPeaks)</summary><p class="hl"><b>TrainingPeaks (settimana)</b></p><ul>
 <li>Con «Scarica gli allenamenti» scegli «Tutta la settimana» e poi «.zwo»: ricevi un .zip con un file per ogni seduta in bici, lungo compreso. La forza non ha file.</li>
 <li>Apri lo .zip (su iPhone basta toccarlo nell’app File) e tieni i file .zwo.</li>
@@ -708,6 +713,14 @@ section > h2::before,.card > h2::before{background:linear-gradient(180deg,var(--
 <div id="gara-b"></div>
 </section>
 
+<section class="card plan ai-card" id="ai-oggi" data-tab="oggi" hidden>
+<h2>Cambia oggi con Claude</h2>
+<p class="ai-sub">Scrivi cosa vuoi o puoi fare oggi: Claude adatta la seduta tenendo conto del piano.</p>
+<div class="ai-chips"><button type="button" data-q="Oggi ho solo 45 minuti">Ho solo 45′</button><button type="button" data-q="Sono stanco, ho dormito male">Sono stanco</button><button type="button" data-q="Esco con gli amici per 2 ore all'aperto, andatura tranquilla con qualche salita">Esco con gli amici</button><button type="button" data-q="Piove, posso fare solo i rulli">Solo rulli</button></div>
+<textarea id="ai-q" rows="3" maxlength="400" placeholder="Es. stasera ho un'ora e mezza, ma domani parto presto per il lavoro"></textarea>
+<div class="form"><button type="button" class="btn" id="ai-go">Chiedi a Claude</button><button type="button" class="btn ghost" id="ai-undo" hidden>Torna alla seduta del piano</button></div>
+<div class="ai-out" id="ai-out" hidden></div>
+</section>
 <section class="card plan" id="alim" data-tab="alim">
 <h2>Alimentazione del giorno</h2>
 <p class="muted"><b>Sono solo consigli indicativi</b>, calcolati su peso e tipo di allenamento con le linee guida generali per gli sport di resistenza. Non sostituiscono un nutrizionista o un medico: adattali a fame, gusti, allergie, intolleranze ed esigenze di salute.</p>
@@ -859,7 +872,7 @@ const COLORS = ['#4f7cff','#00b8a9','#ffb020','#ff5a1f','#a259ff','#22c55e','#9a
 const DAY = 864e5;
 const DOW = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const KEY = 'piano-di-preparazione-v1';
-const APP_VER = '1.65 · 28/12/2026';
+const APP_VER = '1.66 · 30/12/2026';
 const DEF = {lungo:'sab',modalita:'evento',obiettivo_gen:'ftp',forza:true};
 
 let memory = {imp:{}, reg:{}, mod:{}};
@@ -1085,10 +1098,11 @@ function adattato(p, reg) {
     const prio = (t) => /^(Lungo|Gravel|PROVA|MTB)/.test(t) ? 0 : (/TEST|×/.test(t) ? 1 : 2);
     const recBici = injured ? [] : DOW.filter((x) => skip[x] === 'tempo' && preSkip[x] && !/^(Riposo|Forza|Core|GARA)/.test(preSkip[x])).sort((a, b) => prio(preSkip[a]) - prio(preSkip[b]));
     DOW.forEach((d) => {
-      const a = ALT[d], t = days[d]; if (!a || skip[d] || /^(Riposo|Saltato|GARA)/.test(t)) return;
+      const a = ALT[d], t = days[d]; if (!a || skip[d] || (a !== 'ai' && /^(Riposo|Saltato|GARA)/.test(t))) return;
       const lng = /^(Lungo|Gravel|PROVA|MTB)/.test(t); const m0 = mins[d] || (lng ? lungo * 60 : 60);
       if (/TEST FTP/.test(t)) testAlt = true;
-      if (/^Forza/.test(t) && /^bici/.test(a)) {
+      if (a === 'ai') { const A = (md.ai || {})[d]; if (!A || !A.t) return; days[d] = A.t + ' · deciso con Claude'; if (A.m) mins[d] = A.m; else delete mins[d]; }
+      else if (/^Forza/.test(t) && /^bici/.test(a)) {
         const want = a.split(':')[1]; const src = recBici.includes(want) ? want : recBici[0]; if (!src) return; recBici.splice(recBici.indexOf(src), 1); const st = preSkip[src]; const hAv = ogW[d] > 0 ? ogW[d] : 1;
         if (/^(Lungo|Gravel|PROVA|MTB)/.test(st) && hAv < lungo) { days[d] = `${fmtH(hAv)} Z2 [60-70] · al posto del lungo saltato ${GIORNI[src].toLowerCase()}`; mins[d] = hAv * 60; }
         else { days[d] = st.replace(/ · .*$/, '') + ` · recupera la seduta saltata ${GIORNI[src].toLowerCase()}`; if (preMins[src]) mins[d] = Math.min(preMins[src], hAv * 60); else delete mins[d]; }
@@ -1506,7 +1520,7 @@ function renderAct(d, r) {
   if (sk && sk !== 'auto') { badge('Saltato', 'sk'); mkB('Ripristina', '', () => { delete getMod(r).skip[d]; saveMod(); }); if (sk === 'tempo') mkB('Inserisci un allenamento tuo', '', () => manForm(d, r)); return; }
   if (sk === 'auto') { badge('Riposo dopo infortunio', 'sk'); return; }
   if (r.orig[d]) { badge('Spostato da ' + GIORNI[r.orig[d]].toLowerCase()); mkB('Annulla spostamento', '', () => { const m = getMod(r); m.moves = m.moves.filter((x) => x.from !== d && x.to !== d); saveMod(); }); }
-  const ALTL = {ridotta: 'Versione ridotta', z2: 'Solo Z2 facile', rec: 'Recupero attivo 45’', core: 'Solo core e mobilità', bici: 'Seduta in bici saltata'};
+  const ALTL = {ai: 'Modificata con Claude', ridotta: 'Versione ridotta', z2: 'Solo Z2 facile', rec: 'Recupero attivo 45’', core: 'Solo core e mobilità', bici: 'Seduta in bici saltata'};
   if (r.alt && r.alt[d]) { badge(/^bici/.test(r.alt[d]) && r.altFrom && r.altFrom[d] ? `Alternativa: recupero della bici di ${GIORNI[r.altFrom[d]].toLowerCase()}` : 'Alternativa: ' + ALTL[r.alt[d]].toLowerCase()); if (r.altOrig && r.altOrig[d]) { const o = document.createElement('p'); o.className = 'muted'; o.style.margin = '4px 0'; o.style.flexBasis = '100%'; o.textContent = 'Nel piano: ' + watts(r.altOrig[d], {ftp_in: +memory.imp.ftp_in, ftp_out: +memory.imp.ftp_out}); box.appendChild(o); } mkB('Torna alla seduta del piano', '', () => { delete getMod(r).alt[d]; saveMod(); }); return; }
   if (/^Riposo/.test(t)) return;
   mkB('Cambia la seduta', '', () => editForm(d, r));
@@ -1872,7 +1886,7 @@ function editForm(d, r) {
   const opt = (title, sub, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dlopt' + (cls ? ' ' + cls : ''); b.innerHTML = '<b></b><span></span>'; b.querySelector('b').textContent = title; b.querySelector('span').textContent = sub; b.addEventListener('click', fn); body.appendChild(b); return b; };
   const back = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = '‹ Indietro'; b.addEventListener('click', step1); body.appendChild(b); };
   const apply = (fn) => { fn(getMod(r)); close(); saveMod(); };
-  const ALTL = {ridotta: 'Versione ridotta', z2: 'Solo Z2 facile', rec: 'Recupero attivo 45’', core: 'Solo core e mobilità'};
+  const ALTL = {ai: 'Modificata con Claude', ridotta: 'Versione ridotta', z2: 'Solo Z2 facile', rec: 'Recupero attivo 45’', core: 'Solo core e mobilità'};
   const HL = {ridotta: 'Stessi watt, circa il 40% di lavoro in meno.', z2: 'Niente intensità: Z2 tranquillo, al massimo 1h30 (2h se era il lungo).', rec: '45 minuti in Z1, gambe che girano.', core: '30 minuti di core e mobilità invece della palestra.'};
   const canAlt = !/^(GARA|Core|45' Z1)/.test(t);
   const step1 = () => {
@@ -2859,6 +2873,7 @@ function dlAll() {
 }
 $('dl-all').addEventListener('click', dlAll);
 const NEWS = [
+  ["1.66", "30/12", "Solo nella versione su Claude: “Cambia oggi con Claude” in Oggi (scrivi cosa puoi fare e Claude adatta la seduta del giorno) e “Invia a RYDR” in Settimana (carica le sedute da rulli nella tua libreria e nel calendario RYDR)."],
   ["1.65", "28/12", "Cibo: ogni pasto ha il pulsante “Cambia” per avere un’alternativa con le stesse quantità di carboidrati (pasta, riso, pane o patate con pesce, pollo, legumi o uova). La scelta resta salvata per quel giorno."],
   ["1.63", "28/12", "Cibo più chiaro: per ogni pasto l’elenco di cosa mangiare con le quantità (es. 130 g di pasta, 150 g di pesce, 2 gel), i totali del giorno in alto e, nel lungo, quante borracce, barrette e gel portare."],
   ["1.58", "07/12", "Riepilogo della settimana in “Oggi” da lunedì a mercoledì: sedute fatte, punteggio medio, TSS e ore rispetto al previsto, e cosa ti aspetta nella settimana nuova. L’alimentazione ha una sezione sua, “Cibo”, nella barra in basso."],
@@ -2955,6 +2970,108 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (tss) box.innerHTML += `<div><b>${tss.replace(/[^\d]/g, '')}</b><span>TSS</span></div>`;
     txtEl.after(box); }); };
   const _rw = renderWeek; renderWeek = function () { const x = _rw.apply(this, arguments); try { decorate(); } catch (e) {} return x; }; try { decorate(); } catch (e) {} }
+
+/* ---- Invia a RYDR (solo versione su Claude, con il connettore RYDR) ---- */
+let RYDR = null; const RY_SRV = 'Rydr MCP';
+function ryJson(res) { const out = []; const blocks = (res && res.content) || []; blocks.forEach((b) => { if (b && b.type === 'text') { try { out.push(JSON.parse(b.text)); } catch (e) {} } }); if (res && res.payload && typeof res.payload === 'object') out.unshift(res.payload); return out; }
+function ryFind(objs, pred) { const found = []; const walk = (o) => { if (!o || typeof o !== 'object') return; if (pred(o)) found.push(o); (Array.isArray(o) ? o : Object.values(o)).forEach(walk); }; objs.forEach(walk); return found; }
+function rySegs(steps) {
+  const pc = (x) => Math.round(x * 1000) / 10; const cad = (c, pw) => c || (pw >= 0.76 ? cadM(pw) : undefined);
+  return steps.filter((x) => x.k !== 'free').map((x) => {
+    if (x.k === 'warm' || x.k === 'cool') return {type: 'ramp', duration: Math.round(x.d), startPower: pc(x.lo), endPower: pc(x.hi)};
+    if (x.k === 'int') { const o = {type: 'intervals', reps: x.r, workDuration: Math.round(x.on), workPower: pc(x.pOn), recoveryDuration: Math.round(x.off), recoveryPower: pc(x.pOff)}; const c = cad(x.c, x.pOn); if (c) o.workCadence = Math.round(c); return o; }
+    const o = {type: 'fixed', duration: Math.round(x.d), power: pc(x.p)}; const c = cad(x.c, x.p); if (c) o.cadence = Math.round(c); return o;
+  });
+}
+function ryCat(steps) { const mx = Math.max(...steps.map((x) => x.k === 'int' ? x.pOn : x.k === 'ss' ? x.p : 0)); return mx >= 1.06 ? 'aerobicPower' : mx >= 0.95 ? 'threshold' : mx >= 0.84 ? 'sweetSpot' : mx >= 0.76 ? 'tempo' : mx >= 0.56 ? 'endurance' : 'recovery'; }
+function ryModal() {
+  const w = S.rows.find((x) => x.id === sel); if (!w) return;
+  const days = DOW.filter((d) => ZWO[d] && ZWO[d].steps).map((d) => ({d, day: iso(Date.parse(w.inizio) + DOW.indexOf(d) * DAY), z: ZWO[d], txt: w.days[d]}));
+  let ov = $('man-ov'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'man-ov'; ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const card = document.createElement('div'); card.className = 'modal'; ov.appendChild(card);
+  const close = () => { ov.remove(); document.body.classList.remove('modal-open'); };
+  card.innerHTML = `<div class="modal-h"><b>Invia a RYDR · settimana ${w.n}</b><button type="button" class="modal-x" aria-label="Chiudi">×</button></div><div class="modal-b" id="ry-b"></div><div class="modal-f"><p class="bad" id="man-err" hidden></p><div class="form"><button type="button" class="btn" id="ry-go">Carica in RYDR</button><button type="button" class="btn ghost" id="man-cancel">Annulla</button></div></div>`;
+  card.querySelector('.modal-x').addEventListener('click', close); card.querySelector('#man-cancel').addEventListener('click', close);
+  const b = card.querySelector('#ry-b');
+  if (!days.length) { b.innerHTML = '<p>Questa settimana non ha sedute da rulli da inviare. Il lungo all’aperto resta sul ciclocomputer.</p>'; card.querySelector('#ry-go').hidden = true; }
+  else {
+    b.innerHTML = `<p class="muted">Solo le sedute da rulli: il lungo all’aperto resta sul ciclocomputer. Vanno nella cartella “WattPlan” della tua libreria RYDR.</p><div class="ry-ftp" id="ry-ftp">Controllo l’FTP del tuo profilo RYDR…</div><ul class="ry-list">${days.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" checked><span><b>${GIORNI[x.d]} ${it(x.day)}</b><small>${escH(x.txt)}</small></span></label></li>`).join('')}</ul><label class="ry-list"><span style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" id="ry-plan" checked> Mettile anche nel calendario RYDR nei giorni del piano</span></label>`;
+    RYDR.callTool(RY_SRV, 'rydr_get_my_profile', {}).then((res) => { const pr = ryFind(ryJson(res), (o) => typeof o.ftp === 'number')[0]; const el = $('ry-ftp'); if (!el) return; const fi = S.ftp.ftp_in;
+      if (!pr) { el.className = 'ry-ftp warn'; el.textContent = 'Non riesco a leggere l’FTP del profilo RYDR: controlla che sia ' + fi + ' W.'; return; }
+      const diff = Math.abs(pr.ftp - fi) / fi; el.className = 'ry-ftp ' + (diff <= 0.03 ? 'ok' : 'warn');
+      el.textContent = diff <= 0.03 ? `FTP RYDR ${pr.ftp} W, ${pr.ftp === fi ? 'uguale al' : 'molto vicino al'} tuo FTP sui rulli (${fi} W): i watt tornano.` : `Attenzione: in RYDR il tuo FTP è ${pr.ftp} W, in WattPlan sui rulli è ${fi} W. RYDR usa il suo: le sedute saranno ${pr.ftp > fi ? 'più dure' : 'più facili'} del ${Math.round(diff * 100)}%. Aggiorna l’FTP in RYDR prima di pedalare.`; })
+      .catch(() => { const el = $('ry-ftp'); if (el) { el.className = 'ry-ftp warn'; el.textContent = 'Non riesco a leggere il profilo RYDR: controlla che il connettore sia attivo.'; } });
+  }
+  card.querySelector('#ry-go').addEventListener('click', async () => {
+    const go = card.querySelector('#ry-go'), er = card.querySelector('#man-err'); er.hidden = true;
+    const pick = [...b.querySelectorAll('input[data-i]')].filter((x) => x.checked).map((x) => days[+x.dataset.i]); if (!pick.length) { er.textContent = 'Scegli almeno una seduta.'; er.hidden = false; return; }
+    const doPlan = $('ry-plan') && $('ry-plan').checked; go.disabled = true; go.textContent = 'Carico…';
+    try {
+      const workouts = pick.map((x) => ({name: `WattPlan S${w.n} ${GIORNI[x.d]} ${it(x.day).slice(0, 5)}`, description: x.z.desc.slice(0, 1900), category: ryCat(x.z.steps), segments: rySegs(x.z.steps)}));
+      const res = await RYDR.callTool(RY_SRV, 'rydr_create_workouts', {folder: {name: 'WattPlan', description: 'Sedute da rulli del piano WattPlan'}, workouts});
+      const objs = ryJson(res); const ids = ryFind(objs, (o) => typeof (o.id || o.workoutId) === 'string' && (o.name || o.status || o.link || o.url)).map((o) => ({id: o.id || o.workoutId, name: o.name, link: o.link || o.url, status: o.status}));
+      const byName = (n) => ids.find((o) => o.name === n) || null;
+      const rows = pick.map((x, i) => ({x, w: workouts[i], r: byName(workouts[i].name) || ids[i] || null}));
+      let planned = 0, planErr = '';
+      if (doPlan) { const items = rows.filter((o) => o.r && o.r.id).map((o) => ({workoutId: o.r.id, day: o.x.day})); if (items.length) { try { await RYDR.callTool(RY_SRV, 'rydr_plan_workouts', {items}); planned = items.length; } catch (e) { planErr = 'non sono riuscito a metterle nel calendario RYDR'; } } }
+      b.innerHTML = `<p><b>Fatto.</b> ${rows.filter((o) => o.r).length} sedute nella cartella “WattPlan” di RYDR${planned ? `, ${planned} nel calendario` : ''}${planErr ? ` (${planErr})` : ''}.</p><ul class="ry-res">${rows.map((o) => `<li>${GIORNI[o.x.d]} ${it(o.x.day).slice(0, 5)}: ${o.r ? (o.r.link && /^https:\/\//.test(o.r.link) ? `<a href="${escH(o.r.link)}" target="_blank" rel="noopener">apri in RYDR</a>` : 'salvata') : 'non salvata'}</li>`).join('')}</ul><p class="muted">Se il piano cambia (seduta spostata o adattata), invia di nuovo la settimana: RYDR non duplica quelle uguali.</p>`;
+      go.hidden = true; card.querySelector('#man-cancel').textContent = 'Chiudi';
+    } catch (e) { go.disabled = false; go.textContent = 'Riprova'; er.textContent = 'RYDR non ha risposto: ' + ((e && e.message) || 'errore') + '. Controlla il connettore e riprova.'; er.hidden = false; }
+  });
+  document.body.appendChild(ov); document.body.classList.add('modal-open');
+}
+if (window.claude && typeof window.claude.use === 'function') { window.claude.use('mcp').then((m) => { if (!m) return; RYDR = m; const bt = $('rydr-btn'); if (bt) bt.hidden = false; }).catch(() => {}); }
+$('rydr-btn').addEventListener('click', () => { if (RYDR && S.configured) ryModal(); });
+
+/* ---- Cambia oggi con Claude (solo versione su Claude) ---- */
+let AISAMPLE = null, aiProp = null;
+function aiCtx() {
+  const w = S.cur, o = oggiMs(); if (!w || !S.configured) return null; const d = DOW[(new Date(o).getUTCDay() + 6) % 7]; const i = DOW.indexOf(d);
+  const md = getMod(w); const plan = (md.alt && md.alt[d] === 'ai' && md.ai && md.ai[d]) ? null : w.days[d];
+  const prev = i > 0 ? w.days[DOW[i - 1]] : '(settimana precedente)'; const next = i < 6 ? w.days[DOW[i + 1]] : (S.rows[S.rows.indexOf(w) + 1] || {days: {}}).days.lun || '';
+  return {d, w, md, plan: plan || w.days[d], mins: w.mins[d] || null, prev, next};
+}
+function aiRender() {
+  const box = $('ai-oggi'); if (!box) return; const c = AISAMPLE && aiCtx(); box.hidden = !c;
+  if (!c) return; const has = c.md.alt && c.md.alt[c.d] === 'ai'; $('ai-undo').hidden = !has;
+}
+async function aiAsk() {
+  const c = aiCtx(); if (!c) return; const q = $('ai-q').value.trim(); const out = $('ai-out'), go = $('ai-go');
+  if (!q) { $('ai-q').focus(); return; }
+  const f = S.ftp, p = S.p, w = c.w;
+  const prompt = `Sei il preparatore di un ciclista amatore. Adatta SOLO la seduta di oggi alla sua richiesta, restando coerente con il piano.
+Dati: FTP fuori ${f.ftp_out} W, FTP rulli ${f.ftp_in} W, peso ${p.peso} kg, disciplina ${p.disciplina}. ${p.modalita === 'evento' ? `Obiettivo: ${p.nome_evento} il ${p.data_evento}.` : 'Obiettivo generico.'}
+Settimana ${w.n}, fase ${w.fase}, tipo ${w.tipo}, TSS obiettivo della settimana ${w.tss_target}.
+Ieri: ${c.prev || 'niente'}. Oggi nel piano: ${c.plan}${c.mins ? ` (${c.mins} minuti)` : ''}. Domani: ${c.next || 'niente'}.
+Richiesta del ciclista: """${q}"""
+Regole: non aumentare il carico se dice di essere stanco o malato; se ha meno tempo, tieni la parte più importante della seduta; se esce all'aperto in gruppo proponi un'uscita con indicazioni di zona; se sta male proponi riposo e consiglia di sentire un medico se serve. Non spostare altri giorni.
+Scrivi la seduta con la sintassi dell'app, una di queste forme: "1h Z2 [58-68]", "45' Z1 [50-60] recupero attivo", "2×20' sweet spot [88-93] (rec 5')", "4×4' VO2 [110-120] (rec 4')", "1h30 Z2 [60-70] + 3×10' tempo [80-88] (rec 5')", "Riposo". I numeri tra parentesi quadre sono % dell'FTP.
+Rispondi solo con JSON: {"seduta": string, "minuti": intero o null, "motivo": string in italiano di massimo 3 frasi, rivolto al ciclista con il tu}`;
+  go.disabled = true; go.textContent = 'Claude sta pensando…'; out.hidden = false; out.textContent = 'Un attimo…';
+  try {
+    const r = await AISAMPLE.json(prompt, {modelTier: 'default'});
+    const ses = String((r && r.seduta) || '').slice(0, 160).trim(), min = r && Number.isFinite(+r.minuti) && +r.minuti > 0 ? Math.min(600, Math.round(+r.minuti)) : null, why = String((r && r.motivo) || '').slice(0, 500);
+    if (!ses) throw {message: 'risposta vuota'};
+    const ok = /^Riposo/.test(ses) || !!buildWorkout(ses, min) || /^(Lungo|Gravel|MTB|\d+h)/.test(ses);
+    aiProp = ok ? {t: ses, m: min, q} : null;
+    out.replaceChildren();
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; out.appendChild(e); return e; };
+    mk('div', 'ai-meta', 'Proposta di Claude per oggi'); mk('p', 'ai-ses', watts(ses, f)); if (min) mk('div', 'ai-meta', `${min >= 60 ? fmtH(min / 60) : min + '′'} · ${ok ? 'si può scaricare per rulli e ciclocomputer' : 'solo indicazioni'}`); mk('p', 'ai-why', why);
+    if (!ok) mk('p', 'muted', 'Questa proposta non è nel formato dell’app: puoi seguirla, ma non la inserisco nel piano.');
+    const fm = document.createElement('div'); fm.className = 'form'; out.appendChild(fm);
+    if (ok) { const a = document.createElement('button'); a.type = 'button'; a.className = 'btn'; a.textContent = 'Applica a oggi'; fm.appendChild(a);
+      a.addEventListener('click', () => { const md = getMod(c.w); md.alt = md.alt || {}; md.ai = md.ai || {}; md.alt[c.d] = 'ai'; md.ai[c.d] = {t: aiProp.t, m: aiProp.m, q: aiProp.q}; saveMod(); out.hidden = true; $('ai-q').value = ''; }); }
+    const n = document.createElement('button'); n.type = 'button'; n.className = 'btn ghost'; n.textContent = 'Lascia com’è'; fm.appendChild(n); n.addEventListener('click', () => { out.hidden = true; });
+  } catch (e) {
+    out.textContent = e && e.code === 'rate_limited' ? 'Hai fatto molte richieste: riprova tra qualche minuto.' : e && e.code === 'not_granted' ? 'Per usare questa funzione devi dare il permesso a Claude quando te lo chiede.' : 'Claude non ha risposto. Riprova tra poco.';
+  } finally { go.disabled = false; go.textContent = 'Chiedi a Claude'; }
+}
+document.querySelectorAll('#ai-oggi .ai-chips button').forEach((b) => b.addEventListener('click', () => { $('ai-q').value = b.dataset.q; $('ai-q').focus(); }));
+$('ai-go').addEventListener('click', aiAsk);
+$('ai-undo').addEventListener('click', () => { const c = aiCtx(); if (!c) return; const md = getMod(c.w); if (md.alt) delete md.alt[c.d]; if (md.ai) delete md.ai[c.d]; saveMod(); });
+{ const _r5 = render; render = function () { const x = _r5.apply(this, arguments); try { aiRender(); } catch (e) {} return x; }; }
+if (window.claude && typeof window.claude.use === 'function') { window.claude.use('sample').then((sm) => { if (!sm) return; AISAMPLE = sm; aiRender(); }).catch(() => {}); }
 </script>
 </body>
 </html>
